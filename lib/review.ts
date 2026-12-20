@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const requestSchema = z.object({ text: z.string().trim().min(5, 'Add a request of at least 5 characters.').max(5000, 'Keep the request under 5,000 characters.') });
 export type Status = 'confirmed' | 'unclear' | 'missing';
-export type Item = { id: string; category: string; status: Status; detail: string; quote: string; note: string; kind?: 'deliverable' | 'decision' };
+export type Item = { id: string; category: string; status: Status; detail: string; quote: string; note: string; kind?: 'deliverable' | 'decision' | 'exclusion' };
 export type Review = { items: Item[]; questions: string[]; warning: string };
 
 const outputs = [
@@ -25,6 +25,9 @@ const tentative = /\b(?:maybe|might|possibly|optional|could (?:add|include|need)
 const negative = /\b(?:no|not|never|exclude|excluded|without|skip|avoid|remove|unnecessary|out of scope)\b|n['’]t\b/i;
 const directRequest = /\b(?:build|create|design|develop|need|want|add|include|deliver|redesign|make|set up|launch)\b/i;
 const existing = /\b(?:existing|current|already have|own|example|reference)\b/i;
+const explicitExclusion = /^(?:(?:please\s+)?(?:do not|don['’]t)\s+(?:add|include|build|implement|enable|use)\s+|(?:please\s+)?(?:skip|exclude|avoid)\s+|no\s+)/i;
+const approvalPattern = /\b(?:approved when|complete when|acceptance criteria\s*:)\s*\S/i;
+const deliveryIntent = /\b(?:launch|go live|ship|deliver(?:y|ed)?|release|deadline|due|ready|finish(?:ed)?|completed?|submission)\b/i;
 const scopePatterns = [
   /\b(?:home|about(?: us)?|contact(?: us)?|services|pricing|menu|product|booking|faq|gallery|blog)\s+page\b/i,
   /\b(?:contact|booking|registration|sign[- ]?up|feedback|quote|enquiry|inquiry)\s+form\b/i,
@@ -33,7 +36,8 @@ const scopePatterns = [
 
 export function reviewRequest(text: string): Review {
   const items: Item[] = [];
-  const clauses = text.split(/(?<=[.!?;])\s+|\r?\n+/).map(part => part.trim()).filter(Boolean);
+  const clauses = text.split(/(?<=[.!?;])\s+|\r?\n+|,\s+(?=(?:but\s+)?(?:please\s+)?(?:do not|don['’]t|add|include|skip|exclude)\b)/i)
+    .map(part => part.trim().replace(/^but\s+/i, '')).filter(Boolean);
   const seen = new Set<string>();
   const dates: string[] = [];
   let scopeFound = false;
@@ -45,33 +49,45 @@ export function reviewRequest(text: string): Review {
     const uncertain = tentative.test(clause) || clause.endsWith('?') || choice;
     const excluded = negative.test(clause);
     const isRequest = directRequest.test(clause) && !existing.test(clause);
+    const isExclusion = !uncertain && explicitExclusion.test(clause) && !/\b(?:unless|until|if|except)\b/i.test(clause);
+    const isApproval = approvalPattern.test(clause);
     for (const output of outputs) {
       if (!output.pattern.test(clause)) continue;
       const key = output.category + ':' + clause.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
-      if (excluded || uncertain || !isRequest) {
+      if (isExclusion) {
+        add(items, { category: output.category, status: 'confirmed', detail: clause, quote: clause, note: 'The client explicitly excluded this work.', kind: 'exclusion' });
+      } else if (excluded || uncertain || !isRequest) {
         add(items, { category: output.category, status: 'unclear', detail: choice ? 'The client has offered alternatives. Ask which option to build.' : 'Clarify whether this belongs in scope.', quote: clause, note: 'The wording does not establish a firm deliverable.', kind: 'decision' });
       } else {
         add(items, { category: output.category, status: 'confirmed', detail: output.detail, quote: clause, note: 'The request names this deliverable.', kind: 'deliverable' });
       }
     }
     const scope = scopePatterns.flatMap(pattern => Array.from(clause.matchAll(new RegExp(pattern.source, 'gi')), match => match[0]));
-    if (scope.length) {
+    if (scope.length && !isApproval) {
       const safe = !uncertain && !excluded && isRequest;
-      const included = safe ? [...new Set(scope)].join(', ') : '';
       scopeFound ||= safe;
-      add(items, { category: excluded ? 'Scope exclusions' : 'Pages and features', status: safe ? 'confirmed' : 'unclear', detail: safe ? included : 'Confirm which of these items are in or out of scope.', quote: clause, note: 'Review the wording before sharing.', kind: safe ? 'deliverable' : 'decision' });
+      if (isExclusion) {
+        add(items, { category: 'Scope exclusions', status: 'confirmed', detail: clause, quote: clause, note: 'These features are outside the requested scope.', kind: 'exclusion' });
+      } else if (safe) {
+        for (const feature of new Set(scope)) {
+          add(items, { category: 'Pages and features', status: 'confirmed', detail: feature, quote: clause, note: 'The request includes this feature.', kind: 'deliverable' });
+        }
+      } else {
+        add(items, { category: 'Pages and features', status: 'unclear', detail: 'Confirm which of these items belong in scope.', quote: clause, note: 'Review the wording before sharing.', kind: 'decision' });
+      }
     }
     if (/\b(?:I|we|client|you)\s+(?:will\s+)?(?:provide|supply|send)\s+(?:the\s+)?(?:content|text|images|photos|copy)\b/i.test(clause)) {
       contentFound ||= !uncertain && !excluded;
       add(items, { category: 'Content owner', status: uncertain || excluded ? 'unclear' : 'confirmed', detail: clause, quote: clause, note: 'Responsibility is drawn from the source wording.', kind: 'decision' });
     }
-    if (/\b(?:approved when|complete when|acceptance criteria\s*:)\s*\S/i.test(clause) && !uncertain && !excluded) {
+    if (isApproval && !uncertain && !excluded) {
       approvalFound = true;
       add(items, { category: 'Approval', status: 'confirmed', detail: clause, quote: clause, note: 'The request states a condition for approval.', kind: 'decision' });
     }
-    if (datePattern.test(clause)) dates.push(clause);
+    const revisesDate = dates.length > 0 && /^(?:actually|instead|correction)\b/i.test(clause);
+    if (datePattern.test(clause) && (deliveryIntent.test(clause) || revisesDate) && !isApproval) dates.push(clause);
   }
   const dateValues = new Set(dates.flatMap(clause => Array.from(clause.matchAll(new RegExp(datePattern.source, 'gi')), match =>
     match[0].toLowerCase().replace(/^(?:by|before|on|due(?:\s+on)?)\s+/, ''))));
@@ -89,8 +105,8 @@ export function reviewRequest(text: string): Review {
   }
   const missing: [string, string, string][] = [
     ['Pages and features', 'Pages, screens, and key actions are to be confirmed.', 'Which pages or screens and key actions are required?'],
-    ['Content owner', 'Who supplies text, images, and other assets is to be confirmed.', 'Who will provide the text, images, and other content?'],
     ['Deadline', 'A delivery date is to be confirmed.', 'What calendar date do you need the first usable version?'],
+    ['Content owner', 'Who supplies text, images, and other assets is to be confirmed.', 'Who will provide the text, images, and other content?'],
     ['Approval', 'Acceptance criteria are to be confirmed.', 'How will you decide that the work is complete?'],
   ];
   const scopeChoices = items.filter(item => item.status === 'unclear' && item.detail.startsWith('The client has offered alternatives.'));
@@ -120,7 +136,18 @@ export function reviewRequest(text: string): Review {
 
 export function hasValidEvidence(text: string, item: Item) { return item.status === 'missing' ? !item.quote : Boolean(item.quote && text.includes(item.quote)); }
 export function makeBrief(items: Item[], questions: string[]) {
-  const lines = ['PROJECT BRIEF', '', 'Confirmed requirements', ...items.filter(i => i.status === 'confirmed').map(i => `• ${i.detail} (Source: “${i.quote}”)`), '', 'Open decisions', ...items.filter(i => i.status !== 'confirmed').map(i => `• ${i.category}: ${i.detail} — To be confirmed`), '', 'Questions for the client', ...questions.map((q, n) => `${n + 1}. ${q}`)];
+  const confirmed = items.filter(item => item.status === 'confirmed' && item.kind !== 'exclusion');
+  const exclusions = items.filter(item => item.status === 'confirmed' && item.kind === 'exclusion');
+  const open = items.filter(item => item.status !== 'confirmed');
+  const cite = (item: Item) => `• ${item.detail} (Source: “${item.quote}”)`;
+  const lines = ['PROJECT BRIEF', '', 'Confirmed requirements',
+    ...(confirmed.length ? confirmed.map(cite) : ['To be confirmed with the client.']),
+    ...(exclusions.length ? ['', 'Out of scope', ...exclusions.map(cite)] : []),
+    ...(open.length ? ['', 'Open decisions', ...open.map(i =>
+      `• ${i.category}: ${i.detail} — To be confirmed${i.quote ? ` (Source: “${i.quote}”)` : ''}`
+    )] : []),
+    ...(questions.length ? ['', 'Questions for the client', ...questions.map((q, n) => `${n + 1}. ${q}`)] : []),
+  ];
   return lines.join('\n');
 }
 export function makeChecklist(items: Item[]) {

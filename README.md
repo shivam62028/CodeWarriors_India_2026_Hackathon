@@ -15,11 +15,15 @@ Open http://localhost:3000. Run `npm test` for focused behavior checks and `npm 
 
 Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Load bakery example**, then **Review request**. The original message remains visible in the review. The website and named pages appear as confirmed. “Modern” and “quickly” remain unclear. Edit or remove a requirement and inspect the generated outputs. Each output has an editable copy. **Use generated text** replaces manual edits with the latest review.
 
+Try a second request: “Build a website or mobile app. Add a Contact page. Do not add payments.” The project type stays open, the Contact page appears in the checklist, and the exclusion appears under **Out of scope** in the brief.
+
 ## How it works
 
 The Next.js API route validates requests at 5–5,000 characters. Rules detect common deliverables, features, client content responsibilities, dates and vague wording. Where the rules see competing dates, tentative language or a possible exclusion, they ask for clarification. Confirmed and unclear cards cite exact words. The interface checks source quotes before copying. Outputs live in browser memory and project text is neither persisted by the app nor sent to a model provider.
 
 Rules are tuned for common English project requests. They can miss unfamiliar terms or interpret compound sentences too conservatively. Review the source and edit the generated draft before sharing it. Manually edited output is free text and requires the user's review.
+
+The automated tests cover quotes, editable requirements, vague requests, alternative deliverables, explicit exclusions, and calendar dates that should stay separate from the launch date.
 
 ## Deploy
 

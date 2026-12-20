@@ -32,7 +32,7 @@ test('extracts explicitly requested pages and separates handoff details from del
   const text = 'Build a Home page and a Contact page. We will supply the copy. Launch by 15 January.';
   const { items } = reviewRequest(text);
   assert(items.every(item => hasValidEvidence(text, item)));
-  assert.match(makeChecklist(items), /Home page, Contact page/);
+  assert.match(makeChecklist(items), /☐ Home page\n☐ Contact page/);
   assert.doesNotMatch(makeChecklist(items), /January|supply/);
   assert(items.some(item => item.category === 'Deadline' && item.status === 'confirmed'));
   assert(items.some(item => item.category === 'Content owner' && item.status === 'confirmed'));
@@ -43,8 +43,28 @@ test('competing dates and excluded or tentative features stay out of commitments
   const { items, questions } = reviewRequest(text);
   assert(items.every(item => hasValidEvidence(text, item)));
   assert.equal(items.filter(item => item.category === 'Deadline' && item.status === 'unclear').length, 2);
-  assert(!items.some(item => item.status === 'confirmed'));
+  assert(!items.some(item => item.status === 'confirmed' && item.kind === 'deliverable'));
   assert.doesNotMatch(makeChecklist(items), /payments|booking/);
+  assert(questions.some(question => /calendar date/.test(question)));
+});
+
+test('explicit exclusions stay in the brief and out of the deliverables checklist', () => {
+  const text = 'Build a website, but do not add payments. Add a Contact page. It is complete when the contact form sends an email.';
+  const { items, questions } = reviewRequest(text);
+  assert(items.every(item => hasValidEvidence(text, item)));
+  const checklist = makeChecklist(items);
+  assert.match(checklist, /☐ A website/);
+  assert.match(checklist, /☐ Contact page/);
+  assert.doesNotMatch(checklist, /payments|contact form/i);
+  assert.match(makeBrief(items, questions), /Out of scope\n• do not add payments/);
+  assert(!questions.some(question => /decide that the work is complete/.test(question)));
+});
+
+test('meeting and asset dates do not become a project deadline', () => {
+  const { items, questions } = reviewRequest('Build a website. Meet on 10 January. We will supply the photos by 15 January.');
+  assert(items.some(item => item.category === 'Content owner' && item.status === 'confirmed'));
+  assert(items.some(item => item.category === 'Deadline' && item.status === 'missing'));
+  assert(!items.some(item => item.category === 'Deadline' && item.status === 'confirmed'));
   assert(questions.some(question => /calendar date/.test(question)));
 });
 
