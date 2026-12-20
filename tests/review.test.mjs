@@ -79,3 +79,21 @@ test('alternative deliverables become a client question and stay open in the che
   assert.match(checklist, /Website: To be confirmed/);
   assert.match(checklist, /Mobile app: To be confirmed/);
 });
+
+test('a tentative add-on does not weaken a firm deliverable in the same sentence', () => {
+  const text = 'Build a website and maybe add payments later.';
+  const { items } = reviewRequest(text);
+  assert(items.every(item => hasValidEvidence(text, item)));
+  assert(items.some(item => item.category === 'Website' && item.status === 'confirmed'));
+  assert.match(makeChecklist(items), /☐ A website/);
+  assert.doesNotMatch(makeChecklist(items), /☐ payments/i);
+});
+
+test('a firm request and an exclusion stay separate without punctuation', () => {
+  const text = 'Build a website without payments.';
+  const { items, questions } = reviewRequest(text);
+  assert(items.every(item => hasValidEvidence(text, item)));
+  assert(items.some(item => item.category === 'Website' && item.status === 'confirmed'));
+  assert.match(makeBrief(items, questions), /Out of scope\n• without payments/);
+  assert.doesNotMatch(makeChecklist(items), /payments/i);
+});

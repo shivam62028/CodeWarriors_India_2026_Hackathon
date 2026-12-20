@@ -25,7 +25,7 @@ const tentative = /\b(?:maybe|might|possibly|optional|could (?:add|include|need)
 const negative = /\b(?:no|not|never|exclude|excluded|without|skip|avoid|remove|unnecessary|out of scope)\b|n['’]t\b/i;
 const directRequest = /\b(?:build|create|design|develop|need|want|add|include|deliver|redesign|make|set up|launch)\b/i;
 const existing = /\b(?:existing|current|already have|own|example|reference)\b/i;
-const explicitExclusion = /^(?:(?:please\s+)?(?:do not|don['’]t)\s+(?:add|include|build|implement|enable|use)\s+|(?:please\s+)?(?:skip|exclude|avoid)\s+|no\s+)/i;
+const explicitExclusion = /^(?:(?:please\s+)?(?:do not|don['’]t)\s+(?:add|include|build|implement|enable|use)\s+|(?:please\s+)?(?:skip|exclude|avoid)\s+|no\s+|without\s+)/i;
 const approvalPattern = /\b(?:approved when|complete when|acceptance criteria\s*:)\s*\S/i;
 const deliveryIntent = /\b(?:launch|go live|ship|deliver(?:y|ed)?|release|deadline|due|ready|finish(?:ed)?|completed?|submission)\b/i;
 const scopePatterns = [
@@ -36,7 +36,7 @@ const scopePatterns = [
 
 export function reviewRequest(text: string): Review {
   const items: Item[] = [];
-  const clauses = text.split(/(?<=[.!?;])\s+|\r?\n+|,\s+(?=(?:but\s+)?(?:please\s+)?(?:do not|don['’]t|add|include|skip|exclude)\b)/i)
+  const clauses = text.split(/(?<=[.!?;])\s+|\r?\n+|,\s+(?=(?:but\s+)?(?:please\s+)?(?:do not|don['’]t|add|include|skip|exclude)\b)|\s+but\s+(?=(?:please\s+)?(?:do not|don['’]t|no\s+|add|include|skip|exclude|build|create)\b)|\s+and\s+(?=(?:maybe|perhaps|possibly|please\s+|do not|don['’]t|add|include|skip|exclude|build|create)\b)|(?=\s+without\s+\w)/i)
     .map(part => part.trim().replace(/^but\s+/i, '')).filter(Boolean);
   const seen = new Set<string>();
   const dates: string[] = [];

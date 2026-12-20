@@ -26,6 +26,8 @@ button:disabled { cursor: not-allowed; opacity: .53; }
 .hero h1, .sectionHead h2, .empty h3 { font-family: Georgia, serif; font-weight: 500; }
 .hero h1 { font-size: clamp(38px, 5.4vw, 67px); line-height: 1.04; letter-spacing: -.045em; margin: 0 0 14px; }
 .hero p { color: var(--muted); max-width: 650px; line-height: 1.55; margin: 0; }
+.hero .heroSteps { margin-top: 20px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .015em; }
+.heroSteps span { color: #8e9e8c; padding: 0 8px; }
 .workspace { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr); align-items: start; gap: 20px; }
 .requestColumn { position: sticky; top: 20px; }
 .resultsColumn { display: grid; gap: 20px; }
@@ -39,6 +41,7 @@ button:disabled { cursor: not-allowed; opacity: .53; }
 .inputPanel textarea::placeholder { color:#657169; }
 .outputText { min-height: 230px; font-size: 14px; }
 .inputActions,.deliverActions { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; }
+.shareActions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .primary, .textButton, .addButton { min-height: 39px; border-radius: 8px; font-size: 13px; font-weight: 650; }
 .primary { padding: 10px 14px; background: var(--green); color:#fff; border:1px solid transparent; }
 .primary span { margin-left: 6px; color:#d6e8ce; }

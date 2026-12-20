@@ -13,9 +13,11 @@ Open http://localhost:3000. Run `npm test` for focused behavior checks and `npm 
 
 ## Demo
 
-Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Load bakery example**, then **Review request**. The original message remains visible in the review. The website and named pages appear as confirmed. “Modern” and “quickly” remain unclear. Edit or remove a requirement and inspect the generated outputs. Each output has an editable copy. **Use generated text** replaces manual edits with the latest review.
+Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Load bakery example**, then **Review request**. The original message remains visible in the review. The website and named pages appear as confirmed. “Modern” and “quickly” remain unclear. Edit or remove a requirement and inspect the generated outputs. Each output has an editable copy. **Use generated text** replaces manual edits with the latest review. **Download review** saves the current brief, checklist, questions and source as a text file for offline inspection.
 
 Try a second request: “Build a website or mobile app. Add a Contact page. Do not add payments.” The project type stays open, the Contact page appears in the checklist, and the exclusion appears under **Out of scope** in the brief.
+
+The review also separates firm work from tentative add-ons in the same sentence. For example, “Build a website and maybe add payments later” confirms the website while keeping payments open. “Build a website without payments” confirms the website and lists payments as out of scope.
 
 ## How it works
 
