@@ -3,7 +3,7 @@ import { reviewRequest, type Review } from './review';
 
 const suggestionsSchema = z.object({
   items: z.array(z.object({ category: z.string(), detail: z.string(), quote: z.string() })).max(6),
-  questions: z.array(z.string()).max(5),
+  questions: z.array(z.union([z.string(), z.object({ question: z.string() })])).max(5),
 });
 
 export async function reviewWithAi(text: string): Promise<Review> {
@@ -42,7 +42,7 @@ export async function reviewWithAi(text: string): Promise<Review> {
     seen.add(key);
     base.items.push({ id: `ai-${base.items.length + 1}`, category, detail, quote, status: 'unclear', note: 'AI suggestion. Check this against the client’s words before using it.', kind: 'decision' });
   }
-  const extraQuestions = parsed.questions.map(q => q.trim().slice(0, 200)).filter(Boolean);
+  const extraQuestions = parsed.questions.map(q => (typeof q === 'string' ? q : q.question).trim().slice(0, 200)).filter(Boolean);
   base.questions = [...new Set([...base.questions, ...extraQuestions])].slice(0, 10);
   return { ...base, method: 'ai', notice: 'AI suggestions are marked Unclear. Check them before sharing.' };
 }
