@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-export const requestSchema = z.object({ text: z.string().trim().min(5, 'Add a request of at least 5 characters.').max(5000, 'Keep the request under 5,000 characters.') });
+export const requestSchema = z.object({ text: z.string().trim().min(5, 'Add a request of at least 5 characters.').max(5000, 'Keep the request under 5,000 characters.'), mode: z.enum(['rules', 'ai']).optional() });
 export type Status = 'confirmed' | 'unclear' | 'missing';
 export type Item = { id: string; category: string; status: Status; detail: string; quote: string; note: string; kind?: 'deliverable' | 'decision' | 'exclusion' };
-export type Review = { items: Item[]; questions: string[]; warning: string };
+export type Review = { items: Item[]; questions: string[]; warning: string; method?: 'rules' | 'ai'; notice?: string };
 
 const outputs = [
   { category: 'Website', pattern: /\b(?:website|web site|landing page|web app|portal)\b/i, detail: 'A website or web page is requested.' },

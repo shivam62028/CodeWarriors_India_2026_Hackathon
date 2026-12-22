@@ -41,6 +41,8 @@ button:disabled { cursor: not-allowed; opacity: .53; }
 .inputPanel textarea::placeholder { color:#657169; }
 .outputText { min-height: 230px; font-size: 14px; }
 .inputActions,.deliverActions { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; }
+.aiAction { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:10px; }
+.aiAction span { color:var(--muted); font-size:12px; }
 .shareActions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .primary, .textButton, .addButton { min-height: 39px; border-radius: 8px; font-size: 13px; font-weight: 650; }
 .primary { padding: 10px 14px; background: var(--green); color:#fff; border:1px solid transparent; }

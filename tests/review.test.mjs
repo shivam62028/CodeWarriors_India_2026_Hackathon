@@ -7,7 +7,7 @@ const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind
 const module = { exports: {} };
 new Function('require', 'module', 'exports', js)(requireShim, module, module.exports);
 function requireShim(name) { if (name === 'zod') return requireZod(); throw Error(name); }
-function requireZod() { return { z: { object: () => ({}) , string: () => ({ trim: () => ({ min: () => ({ max: () => ({}) }) }) }) } }; }
+function requireZod() { return { z: { object: () => ({}) , enum: () => ({ optional: () => ({}) }), string: () => ({ trim: () => ({ min: () => ({ max: () => ({}) }) }) }) } }; }
 const { reviewRequest, hasValidEvidence, makeBrief, makeChecklist } = module.exports;
 
 test('vague wording stays unclear and every supported item has a source quote', () => {

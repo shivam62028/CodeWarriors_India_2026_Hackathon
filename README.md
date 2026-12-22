@@ -17,6 +17,8 @@ Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Load 
 
 Try a second request: “Build a website or mobile app. Add a Contact page. Do not add payments.” The project type stays open, the Contact page appears in the checklist, and the exclusion appears under **Out of scope** in the brief.
 
+**Review with AI suggestions** is implemented but gated until AI Gateway access is enabled. It uses Google Gemini 2.5 Flash through Vercel AI Gateway to suggest additional project-specific points and questions. AI points stay Unclear, and any point without an exact quote from the request is discarded. The standard review works independently. Selecting AI sends the pasted request to the external service; the app does not save it. To activate, enable AI Gateway credit for the Vercel team, set `AI_REVIEW_ENABLED=true` and `NEXT_PUBLIC_AI_REVIEW_ENABLED=true` in the project environment, then redeploy. The live AI button stays hidden until activation.
+
 The review also separates firm work from tentative add-ons in the same sentence. For example, “Build a website and maybe add payments later” confirms the website while keeping payments open. “Build a website without payments” confirms the website and lists payments as out of scope.
 
 ## How it works
@@ -33,7 +35,7 @@ Deploy the project directory to a Next.js host that supports server routes. Use 
 
 ## Stack and disclosure
 
-Next.js, React, TypeScript and Zod. This prototype uses deterministic rules in place of the optional hosted model proposed in Round 1. AI coding assistance was used to build the prototype. Implementation files were present on December 20, 2026 at approximately 1:08 a.m. IST, ahead of the 10:00 a.m. opening in the selection email. Ask the organizer how to declare the existing work before entering it for judging.
+Next.js, React, TypeScript and Zod. The initial Round 2 prototype used deterministic rules in place of the optional hosted model proposed in Round 1. A later update added the optional Gemini review through Vercel AI Gateway; the rule-based path remains available. AI coding assistance was used to build the prototype. Implementation files were present on December 20, 2026 at approximately 1:08 a.m. IST, ahead of the 10:00 a.m. opening in the selection email. Ask the organizer how to declare the existing work before entering it for judging.
 
 ## Proposed Round 3 improvements
 
