@@ -5,7 +5,7 @@ import { hasValidEvidence, makeBrief, makeChecklist, type Item, type Review, typ
 
 const sample = 'Build a modern website quickly for my bakery. Add a Menu page and a Contact page. We will supply the photos.';
 const labels: Record<Status, string> = { confirmed: 'Confirmed', unclear: 'Unclear', missing: 'Missing' };
-const hints: Record<Status, string> = { confirmed: 'Stated in the request', unclear: 'Wording needs detail', missing: 'Not mentioned – ask the client' };
+const hints: Record<Status, string> = { confirmed: 'Stated in the request', unclear: 'Stated, but needs detail', missing: 'Not addressed in the request' };
 const order: Status[] = ['confirmed', 'unclear', 'missing'];
 type Output = 'brief' | 'checklist' | 'questions';
 const outputNames: Record<Output, string> = { brief: 'Project brief', checklist: 'Checklist', questions: 'Client questions' };
@@ -98,15 +98,25 @@ export default function Home() {
   return <div className="page">
     <header className="topbar">
       <div className="shell topbarInner">
-        <a className="brand" href="#top" aria-label="BriefReady home"><span className="brandMark" aria-hidden="true"><i /><i /><i /></span>BriefReady</a>
-        <span className="topNote">Client requests are never stored.</span>
+        <a className="brand" href="#top" aria-label="BriefReady home"><span className="brandMark" aria-hidden="true">B</span>BriefReady</a>
+        <nav className="topNav" aria-label="Project links">
+          <span className="topNote">Requests are not stored</span>
+          <a href="https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon">Source code</a>
+        </nav>
       </div>
     </header>
 
     <main className="shell" id="top">
       <section className="intro">
-        <h1>What did the client actually ask for?</h1>
-        <p>Paste a project request. BriefReady marks what is stated, what is vague and what is never mentioned, then drafts a brief, a checklist and questions you can send back. Nothing is guessed.</p>
+        <div>
+          <h1>Project request review</h1>
+          <p>Paste a client request to separate stated requirements from vague wording and open decisions. The brief only uses what the client actually wrote.</p>
+        </div>
+        <ol className="steps" aria-label="Progress">
+          <li className={review ? 'done' : 'current'} aria-current={review ? undefined : 'step'}><span>1</span>Paste request</li>
+          <li className={review ? 'current' : ''} aria-current={review ? 'step' : undefined}><span>2</span>Verify findings</li>
+          <li className={review ? 'next' : ''}><span>3</span>Send draft</li>
+        </ol>
       </section>
 
       <div className="workspace">
@@ -128,12 +138,12 @@ export default function Home() {
             <p className="privacy">Remove passwords and personal details before pasting. The standard review uses built-in rules{aiEnabled ? '; AI review sends your text to Google Gemini' : ''}. Requests are not stored.</p>
           </section>
 
-          {review && <section className="sourcePanel" aria-labelledby="sourceTitle">
-            <div className="panelHead"><h2 id="sourceTitle">Original wording</h2></div>
+          {review && <section className="panel sourcePanel" aria-labelledby="sourceTitle">
+            <div className="panelHead"><h2 id="sourceTitle">Original request</h2><span className="count">As reviewed</span></div>
             <blockquote className="letter annotated">{annotate(source, review.items)}</blockquote>
             <ul className="key" aria-label="Highlight key">
-              <li><mark className="mark confirmed">confirmed</mark> stated clearly</li>
-              <li><mark className="mark unclear">unclear</mark> needs detail</li>
+              <li><span className="swatch confirmed" aria-hidden="true" />Cited as confirmed</li>
+              <li><span className="swatch unclear" aria-hidden="true" />Cited as unclear</li>
             </ul>
           </section>}
         </div>
@@ -141,21 +151,23 @@ export default function Home() {
         <div className="resultsColumn">
           <section className="panel reviewPanel" aria-labelledby="reviewTitle">
             <div className="panelHead">
-              <h2 id="reviewTitle" tabIndex={-1} ref={reviewHeading}>Review</h2>
-              {review && <button className="link" disabled={busy} onClick={reset}>Start over</button>}
+              <h2 id="reviewTitle" tabIndex={-1} ref={reviewHeading}>Findings</h2>
+              {review && <button className="secondary small" disabled={busy} onClick={reset}>New review</button>}
             </div>
 
             {!review ? <div className="empty">
-              <p className="emptyLead">Each point in the request gets one of three labels.</p>
-              <dl>
-                {order.map(s => <div key={s}><dt><span className={`tag ${s}`}>{labels[s]}</span></dt><dd>{hints[s]}</dd></div>)}
-              </dl>
-              <p>Only confirmed points go into the brief. Everything else stays marked <em>To be confirmed</em> and turns into a question.</p>
+              <p className="emptyLead">No request reviewed yet. Each point found in the request is classified as follows.</p>
+              <table className="legendTable">
+                <tbody>
+                  {order.map(s => <tr key={s}><th scope="row"><span className={`tag ${s}`}>{labels[s]}</span></th><td>{hints[s]}</td></tr>)}
+                </tbody>
+              </table>
+              <p className="emptyNote">Only confirmed points enter the brief. Everything else is marked <em>To be confirmed</em> and becomes a question for the client.</p>
             </div> : <>
-              <div className="tally" role="img" aria-label={counts.map(c => `${c.n} ${labels[c.status].toLowerCase()}`).join(', ')}>
-                {counts.map(c => c.n > 0 && <span key={c.status} className={c.status} style={{ flexGrow: c.n }} />)}
-              </div>
-              <p className="tallyText">{counts.map(c => <span key={c.status}><b>{c.n}</b> {labels[c.status].toLowerCase()}</span>)}<span className="tallyTotal">{total} points</span></p>
+              <dl className="summary" aria-label={`${total} findings`}>
+                {counts.map(c => <div key={c.status} className={c.status}><dt>{labels[c.status]}</dt><dd>{c.n}</dd></div>)}
+                <div className="total"><dt>Total</dt><dd>{total}</dd></div>
+              </dl>
 
               {review.notice && <p role="status" className="alert">{review.notice}</p>}
               {stale && <p className="alert">The request has changed since this review. Review it again to update the results.</p>}
@@ -192,7 +204,7 @@ export default function Home() {
 
           {review && <section className="panel deliver" aria-labelledby="draftTitle">
             <div className="panelHead">
-              <h2 id="draftTitle">Draft to send</h2>
+              <h2 id="draftTitle">Draft documents</h2>
             </div>
             <div className="tabs" role="group" aria-label="Output type">
               {(['brief', 'checklist', 'questions'] as const).map(t => <button key={t} aria-pressed={tab === t} className={tab === t ? 'active' : ''} onClick={() => switchTab(t)}>{outputNames[t]}</button>)}
@@ -221,7 +233,7 @@ export default function Home() {
 
     <footer className="shell footer">
       <span>BriefReady, built by PowerRangersSPD for CodeWarriors 2026.</span>
-      <a href="https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon">Source on GitHub</a>
+      <span>Review every draft before sending it to a client.</span>
     </footer>
   </div>;
 }
