@@ -13,7 +13,7 @@ Open http://localhost:3000. Run `npm test` for focused behavior checks and `npm 
 
 ## Demo
 
-Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Load bakery example**, then **Review request**. The original message remains visible in the review. The website and named pages appear as confirmed. “Modern” and “quickly” remain unclear. Edit or remove a requirement and inspect the generated outputs. Each output has an editable copy. **Use generated text** replaces manual edits with the latest review. **Download review** saves the current brief, checklist, questions and source as a text file for offline inspection.
+Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Try the bakery example**, then **Review request**. The original message stays visible under **Original wording**, with confirmed phrases underlined and vague phrases highlighted. The website and named pages appear as confirmed. “Modern” and “quickly” remain unclear. Edit or remove a requirement and inspect the generated outputs. Each output has an editable copy. **Use generated text** replaces manual edits with the latest review. **Download all as .txt** saves the current brief, checklist, questions and source as a text file for offline inspection.
 
 Try a second request: “Build a website or mobile app. Add a Contact page. Do not add payments.” The project type stays open, the Contact page appears in the checklist, and the exclusion appears under **Out of scope** in the brief.
 
@@ -35,7 +35,7 @@ Deploy the project directory to a Next.js host that supports server routes. Use 
 
 ## Stack and disclosure
 
-Next.js, React, TypeScript and Zod. The initial Round 2 prototype used deterministic rules in place of the optional hosted model proposed in Round 1. A later update added the optional Gemini API review; the rule-based path remains available. AI coding assistance was used to build the prototype. Implementation files were present on December 20, 2026 at approximately 1:08 a.m. IST, ahead of the 10:00 a.m. opening in the selection email. Ask the organizer how to declare the existing work before entering it for judging.
+Next.js, React, TypeScript and Zod. Fonts are Schibsted Grotesk and Source Serif 4 from Google Fonts, self-hosted at build time through `next/font`. The initial Round 2 prototype used deterministic rules in place of the optional hosted model proposed in Round 1. A later update added the optional Gemini API review; the rule-based path remains available. AI coding assistance was used to build the prototype. Implementation files were present on December 20, 2026 at approximately 1:08 a.m. IST, ahead of the 10:00 a.m. opening in the selection email. Ask the organizer how to declare the existing work before entering it for judging.
 
 ## Proposed Round 3 improvements
 
