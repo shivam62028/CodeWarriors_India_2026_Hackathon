@@ -6,7 +6,7 @@
 
 ## Browser tests
 
-`tests/journey.py` runs six journeys, each at 375 px and 1366 px wide.
+`tests/journey.py` runs seven journeys, each at 375 px and 1366 px wide.
 
 ```sh
 python -m pip install playwright
@@ -25,6 +25,7 @@ Add a journey name to run only that one, for example `drafts`.
 
 | Journey | What it checks |
 | --- | --- |
+| `bakery_export` | Budget and approval answers, ready-to-quote status, all three clipboard outputs, complete download |
 | `bad_input` | Empty, short, long and unreadable text; malformed API requests; unknown pages; HTML in a message |
 | `conflicts` | Selecting a statement, recording the answer, updating documents, reopening |
 | `answers` | Recording answers, optional features, checklist and brief, reopening |
@@ -34,4 +35,4 @@ Add a journey name to run only that one, for example `drafts`.
 
 ## Not covered
 
-Gemini's answers vary, so the AI option is checked by hand. Tests run in Chromium only. No independent user study has been carried out.
+On 26 December 2026, all 14 browser runs passed on the live site and locally. Separate live Gemini checks returned AI suggestions at both widths and verified their source quotes and Unclear status. Responses vary. Some live connections timed out before later successful checks. Tests run in Chromium only. No independent user study has been carried out.
