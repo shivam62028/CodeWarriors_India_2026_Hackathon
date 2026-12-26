@@ -39,10 +39,19 @@ export async function reviewWithAi(text: string): Promise<Review> {
     const detail = suggestion.detail.trim().slice(0, 240);
     const key = `${category.toLowerCase()}|${quote.toLowerCase()}`;
     if (!quote || !text.includes(quote) || !category || !detail || seen.has(key)) continue;
+    // The rules already found a firm answer in this category, so a second opinion only adds noise.
+    if (base.items.some(i => i.status === 'confirmed' && i.kind !== 'deliverable' && i.category.toLowerCase() === category.toLowerCase())) continue;
     seen.add(key);
     base.items.push({ id: `ai-${base.items.length + 1}`, category, detail, quote, status: 'unclear', note: 'AI suggestion. Check this against the client’s words before using it.', kind: 'decision' });
   }
   const extraQuestions = parsed.questions.map(q => (typeof q === 'string' ? q : q.question).trim().slice(0, 200)).filter(Boolean);
-  base.questions = [...new Set([...base.questions, ...extraQuestions])].slice(0, 10);
+  const asked = new Set(base.questions.map(q => q.text.toLowerCase()));
+  for (const question of extraQuestions) {
+    if (base.questions.length >= 12) break;
+    if (asked.has(question.toLowerCase())) continue;
+    asked.add(question.toLowerCase());
+    // Kept as one-off questions: an answer is recorded in full and does not close a rule finding.
+    base.questions.push({ id: `ai-q-${base.questions.length + 1}`, text: question, topic: 'other', items: [] });
+  }
   return { ...base, method: 'ai', notice: 'AI suggestions are marked Unclear. Check them before sharing.' };
 }
