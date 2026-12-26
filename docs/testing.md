@@ -2,7 +2,7 @@
 
 ## Unit tests
 
-`npm test` runs 27 tests on the rules, conflicts, answers, question order, readiness and saved draft format. They use realistic client messages and need no setup beyond `npm ci`.
+`npm test` runs 30 tests on the rules, conflicts, answers, question order, readiness and saved draft format. They use realistic client messages and need no setup beyond `npm ci`.
 
 ## Browser tests
 

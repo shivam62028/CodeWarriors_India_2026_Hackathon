@@ -139,3 +139,44 @@ test('the client message lists every question and copes with none', () => {
   assert.match(makeMessage(['One?', 'Two?']), /1\. One\?\n2\. Two\?/);
   assert.equal(makeMessage([]), 'No open questions remain.');
 });
+
+const confirmedFeatures = (text) => {
+  const { items } = reviewRequest(text);
+  assert(items.every((i) => hasValidEvidence(text, i)), text);
+  return items.filter((i) => i.category === 'Pages and features' && i.status === 'confirmed' && i.kind === 'deliverable').map((i) => i.detail);
+};
+
+test('features are found in everyday wording', () => {
+  const cases = [
+    ['Need a website for our bakery. Customers should order cakes online and pay by card.', ['Order cakes online', 'Pay by card']],
+    ['Need a website. Customers should be able to order cakes online.', ['Order cakes online']],
+    ['We need an online store. People must log in and track their orders.', ['Log in', 'Track their orders']],
+    ['Need a school website. It should have an admissions page and a gallery.', ['Admissions page', 'Gallery']],
+    ['Need a restaurant website with online ordering, table booking and a menu.', ['Online ordering', 'Table booking', 'Menu']],
+    ['Build a website with home, about and contact pages.', ['Home page', 'About page', 'Contact pages']],
+    ['Need 5 pages: home, about us, services and contact.', ['Home page', 'About us page', 'Services page', 'Contact page']],
+    ['Need an app. Students can upload homework and view their marks.', ['Upload homework', 'View their marks']],
+    ['Build an app that lets drivers accept rides.', ['Accept rides']],
+    ['Need an app for our gym. Members can book classes and pay online.', ['Book classes', 'Pay online']],
+  ];
+  for (const [text, want] of cases) assert.deepEqual(confirmedFeatures(text), want, text);
+});
+
+test('wording that is not a feature request adds no confirmed feature', () => {
+  for (const text of [
+    'Need an app for our gym. Members should not book more than two classes.',
+    'Need a new website. Customers can already order cakes online.',
+    'Need a logo. We will pay by card.',
+    'Need a website. Customers will love it.',
+    'Need a landing page for our shop.',
+    'Need a website. Clients will review the design.',
+    'Need an app. Maybe customers can track their orders later.',
+  ])
+    assert.deepEqual(confirmedFeatures(text), [], text);
+});
+
+test('paying by card conflicts with a request for no online payments', () => {
+  const { conflicts } = load('workflow').prepare(reviewRequest('Need a website. Customers can pay by card. Do not add online payments.'));
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].options.length, 2);
+});
