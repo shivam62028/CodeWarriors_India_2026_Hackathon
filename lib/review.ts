@@ -452,7 +452,7 @@ export function reviewRequest(text: string): Review {
     ask('Should the app run on Android, iPhone, the web, or all three?', 'platform', [missing('Platform', 'The devices the app must support are to be confirmed.')]);
   for (const i of openFeatures) {
     const subject = inList(findFeatures(i.quote).map((f) => (features.some((x) => x.pattern.test(f)) ? featureName(f) : f)));
-    ask(`Should the first release include ${subject}, or can it wait?`, 'include', [i], subject);
+    ask(`${capital(subject)}: should this be in the first release, or can it wait?`, 'include', [i], subject);
   }
   const named = new Set([...alternatives.map((i) => i.category), 'Pages and features', 'Deadline', 'Timeline', 'Budget', 'Content owner', 'Style', 'Scope', 'Reference product', 'Approval']);
   for (const category of new Set(items.filter((i) => i.status === 'unclear' && !named.has(i.category)).map((i) => i.category)))

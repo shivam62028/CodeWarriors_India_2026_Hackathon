@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { reviewRequest, type Review } from './review';
+import { reviewRequest, topicOf, type Review } from './review';
 
 const suggestionsSchema = z.object({
   items: z.array(z.object({ category: z.string(), detail: z.string(), quote: z.string() })).max(6),
@@ -40,6 +40,7 @@ export async function reviewWithAi(text: string): Promise<Review> {
     const key = `${category.toLowerCase()}|${quote.toLowerCase()}`;
     if (!quote || !text.includes(quote) || !category || !detail || seen.has(key)) continue;
     // The rules already found a firm answer in this category, so a second opinion only adds noise.
+    if (/^timeline$/i.test(category) && base.items.some(i => i.category === 'Deadline' && i.status === 'confirmed')) continue;
     if (base.items.some(i => i.status === 'confirmed' && i.kind !== 'deliverable' && i.category.toLowerCase() === category.toLowerCase())) continue;
     seen.add(key);
     base.items.push({ id: `ai-${base.items.length + 1}`, category, detail, quote, status: 'unclear', note: 'AI suggestion. Check this against the client’s words before using it.', kind: 'decision' });
@@ -49,6 +50,9 @@ export async function reviewWithAi(text: string): Promise<Review> {
   for (const question of extraQuestions) {
     if (base.questions.length >= 12) break;
     if (asked.has(question.toLowerCase())) continue;
+    // Skip a reworded copy of a question the rules already ask.
+    const topic = topicOf(question);
+    if (['timing', 'budget', 'platform', 'approval', 'style'].includes(topic) && base.questions.some(q => q.topic === topic)) continue;
     asked.add(question.toLowerCase());
     // Kept as one-off questions: an answer is recorded in full and does not close a rule finding.
     base.questions.push({ id: `ai-q-${base.questions.length + 1}`, text: question, topic: 'other', items: [] });

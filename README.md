@@ -56,7 +56,7 @@ npm test            # unit tests
 npm run typecheck
 ```
 
-Browser tests need Python. See [docs/testing.md](docs/testing.md). The design is explained in [docs/architecture.md](docs/architecture.md).
+Browser tests need Python. See [docs/testing.md](docs/testing.md). The design is explained in [docs/architecture.md](docs/architecture.md), and the full product summary is in [docs/BriefReady_Round3.pdf](docs/BriefReady_Round3.pdf).
 
 ## Privacy
 
