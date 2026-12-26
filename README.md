@@ -1,48 +1,47 @@
 # BriefReady
 
-CodeWarriors Round 2 working prototype by PowerRangersSPD. BriefReady converts one pasted client request into an evidence-backed, editable project brief, deliverables checklist, and client questions.
+[Open BriefReady](https://briefready-codewarriors.vercel.app/) · CodeWarriors India 2026 · PowerRangersSPD · Shivam Kumar
 
-## Run
+BriefReady helps a freelancer decide what to quote for. Paste a client message, check the words behind each finding, and copy the brief, checklist or follow-up questions. No account is needed.
 
-```bash
+## Try the three Round 3 changes
+
+1. Choose **Try conflicting instructions**, then **Review request**. Compare the two quoted dates and the two payment instructions. Open **Questions** to see the blockers. Payments stay out of the checklist while unresolved. Pick the exclusion, type “No online payments for launch” and apply it. Open **View brief** to see the decision. Reopen it to correct it.
+2. Name the review and choose **Save draft**. Refresh, open it and check the answers and edits. Save again after edits to update that copy. Delete removes the stored version. The working copy stays open until reset or reload.
+3. Use **Client questions** to see what each answer settles. Conflicts come first, then scope and timing, planning and visual preferences. Choose **Ask first** to override the order for this review. Reopen a decision to bring its question back. The brief and question export follow the order.
+
+Manually edited outputs are independent. Use **Use generated text** to refresh one. Applying a decision asks before replacing manual output edits. Check the original message before sharing. Downloads contain the source request.
+
+## Run from a clean checkout
+
+Use Node.js 22 and npm with internet access for packages and Google Fonts during build.
+
+~~~sh
+git clone https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon.git
+cd CodeWarriors_India_2026_Hackathon
 npm ci
+npm test
 npm run dev
-```
+~~~
 
-Open http://localhost:3000. Run `npm test` for focused behavior checks and `npm run build` for a production build.
+Open http://localhost:3000. For production, stop the development server, run `npm run build`, then `npm start`. Deploy the repository root as a Next.js project on Vercel.
 
-## Demo
+## Implementation and data
 
-Open [the live demo](https://briefready-codewarriors.vercel.app), choose **Try the bakery example**, then **Review request**. The original message stays visible under **Original request**, with confirmed phrases underlined and vague phrases highlighted. The website and named pages appear as confirmed. “Modern” and “quickly” remain unclear. Edit or remove a requirement and inspect the generated outputs. Each output has an editable copy. **Use generated text** replaces manual edits with the latest review. **Download all as .txt** saves the current brief, checklist, questions and source as a text file for offline inspection.
+- React and TypeScript manage findings, client answers, source highlights and editable outputs. The Next.js route in app/api/review validates requests with Zod. Standard mode uses lib/review.ts to extract common English features, exclusions, responsibilities, dates and vague terms.
+- lib/workflow.ts groups competing dates and recognised scope conflicts, computes confirmed and pending items and orders questions. A user-selected quote and written answer are required to apply a choice. Original options remain visible. Decisions are recorded separately from client quotes.
+- app/drafts.tsx stores explicitly saved reviews in localStorage for 1, 7, 30 or 90 days from the last save. The app clears expired entries on load and while open. Storage is browser-specific and readable by others using the same profile. No server database. Avoid confidential data.
+- Optional AI uses Google Gemini 2.5 Flash with Flash-Lite on HTTP 503. Set GEMINI_API_KEY in .env.local or Vercel Production and restart or redeploy. Keep it server-side. AI mode sends the request to Google. Suggestions require matching quotes and start as unclear. Service errors fall back to rules.
+- The interface uses IBM Plex Sans and Serif via next/font. The app supports copying, text downloads and starting over. It does not message clients.
 
-Try a second request: “Build a website or mobile app. Add a Contact page. Do not add payments.” The project type stays open, the Contact page appears in the checklist, and the exclusion appears under **Out of scope** in the brief.
+## Verification and limits
 
-**Review with AI suggestions** uses Google Gemini 2.5 Flash through the Gemini API to suggest additional project-specific points and questions. AI points stay Unclear, and any point without an exact quote from the request is discarded. The standard review works independently. Selecting AI sends the pasted request to Google; the app does not save it. To activate, create a Gemini API key in Google AI Studio, add it to the Vercel project as `GEMINI_API_KEY` for Production, and redeploy. The AI button stays hidden until the server detects the key.
+Run npm test for 13 checks covering evidence, updates, scope, dates, rankings and validation. The browser test in tests/journey.py requires Python with Playwright and Chromium. Install with `python -m pip install playwright` and `python -m playwright install chromium`. With the server running, run `python -X utf8 tests/journey.py http://localhost:3000`. It uses a fresh temporary browser profile.
 
-The review also separates firm work from tentative add-ons in the same sentence. For example, “Build a website and maybe add payments later” confirms the website while keeping payments open. “Build a website without payments” confirms the website and lists payments as out of scope.
+Unusual phrasing and separate milestones can confuse the rules. AI can misinterpret real quotes. Priority is heuristic with a user override. No independent user study has been completed. Next steps are timed freelancer walkthroughs, better milestone recognition and tests for more languages.
 
-## How it works
+## Contribution and timing
 
-The Next.js API route validates requests at 5–5,000 characters. Rules detect common deliverables, features, client content responsibilities, dates and vague wording. Where the rules see competing dates, tentative language or a possible exclusion, they ask for clarification. Confirmed and unclear cards cite exact words. The interface checks source quotes before copying. Outputs live in browser memory and project text is neither persisted by the app nor sent to a model provider.
+Shivam Kumar is the solo participant. Significant AI assistance including OpenAI Codex was used for implementation, tests and documentation. The initial prototype files predated the Round 2 opening on 20 December at 10 AM IST. Round 3 changes were implemented on 26 December 2026 before the announced 11:59 PM IST opening. Eligibility is subject to organizer review.
 
-Rules are tuned for common English project requests. They can miss unfamiliar terms or interpret compound sentences too conservatively. Review the source and edit the generated draft before sharing it. Manually edited output is free text and requires the user's review.
-
-The automated tests cover quotes, editable requirements, vague requests, alternative deliverables, explicit exclusions, and calendar dates that should stay separate from the launch date.
-
-## Deploy
-
-Deploy the project directory to a Next.js host that supports server routes. Use Node.js 22, `npm ci`, and `npm run build`. For a self-hosted Node.js deployment, start the result with `npm start`. No credentials or environment variables are needed. Check the deployed URL in a signed-out browser before sharing it with judges.
-
-## Stack and disclosure
-
-Next.js, React, TypeScript and Zod. Fonts are IBM Plex Sans and IBM Plex Serif from Google Fonts, self-hosted at build time through `next/font`. The initial Round 2 prototype used deterministic rules in place of the optional hosted model proposed in Round 1. A later update added the optional Gemini API review; the rule-based path remains available. AI coding assistance was used to build the prototype. Implementation files were present on December 20, 2026 at approximately 1:08 a.m. IST, ahead of the 10:00 a.m. opening in the selection email. Ask the organizer how to declare the existing work before entering it for judging.
-
-## Proposed Round 3 improvements
-
-1. Let the user reconcile conflicting clauses and record which client answer supersedes each one.
-2. Add opt-in local draft saving, reopening and deletion with a visible retention setting.
-3. Improve question ordering using feedback from timed user walkthroughs, and show the decision each question will unblock.
-
-## License
-
-BriefReady is licensed under the [MIT License](LICENSE).
+[MIT license](LICENSE)

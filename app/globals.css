@@ -197,3 +197,32 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   .legendTable th { width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.jump,.saveRow,.saved,.options { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+.jump { justify-content:space-between;padding:12px 15px;background:var(--navy);border-radius:8px }
+.jump .link { color:white }
+.library,.conflict,.why {font-size:14px;overflow-wrap:anywhere}
+.library .fine {margin:0 0 12px}
+.library input,.library select,.conflict textarea,.questionEditor textarea {border:1px solid var(--rule-strong);border-radius:6px;padding:9px;background:white;min-width:0}
+.library input {width:100%}
+.saved {border-top:1px solid var(--rule);margin-top:12px;padding-top:12px;font-size:13px}
+.saved div {flex:1;min-width:100px}
+.options {align-items:stretch}
+.options label {flex:1;min-width:145px;background:white;border:1px solid var(--rule-strong);padding:12px;border-radius:7px;cursor:pointer}
+.options label:has(:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.options input {margin:0 8px 0 0;accent-color:var(--navy)}
+.conflict {background:var(--navy-tint);padding:16px;border-radius:8px;margin-bottom:16px}
+.conflict h3 {margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.conflict small,.why strong {color:var(--navy);font-weight:600}
+.conflict>label {display:block;margin:12px 0 6px}
+.conflict textarea {display:block;width:100%;margin-top:4px}
+.why {margin:8px 0 5px;color:var(--muted)}
+.questionEditor textarea {width:calc(100% - 40px);resize:vertical}
+#draftTitle,#reviewTitle {scroll-margin-top:45px}
+@media(max-width:860px){.requestColumn:has(.jump){display:contents}.jump{position:sticky;top:4px;z-index:4}.sourcePanel{max-height:260px;overflow:auto}}
+@media(max-width:480px){.jump{padding:9px;gap:4px}.jump .link{font-size:13px}.itemTop{flex-wrap:wrap}.categoryInput{min-width:100px}.tabs button{padding:6px 8px}#draftTitle,#reviewTitle{scroll-margin-top:88px}}
+
+.jump {flex-wrap:wrap}
+#requestTitle {scroll-margin-top:95px}
+.questionEditor .link {display:block;margin-bottom:6px;font-size:13px}
+@media(min-width:861px){.requestColumn {max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}.jump {grid-row:1;position:sticky;top:0;z-index:3}}
