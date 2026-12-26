@@ -1,49 +1,87 @@
 # BriefReady
 
-[Open BriefReady](https://briefready-codewarriors.vercel.app/) · CodeWarriors India 2026 · PowerRangersSPD · Shivam Kumar
+**[Open the app](https://briefready-codewarriors.vercel.app/)** | CodeWarriors India 2026 | Team PowerRangersSPD (Shivam Kumar)
 
-BriefReady helps a freelancer decide what to quote for. Paste a client message, check the words behind each finding, and copy the brief, checklist or follow-up questions. No account is needed.
+Freelancers often quote from a chat message that is vague, incomplete or contradicts itself. BriefReady reads that message, shows what the client confirmed and what is still open, and helps you settle the open points before you quote. No account is needed.
 
-## Try the three Round 3 changes
+## Try it in two minutes
 
-1. Choose **Try conflicting instructions**, then **Review request**. Compare the two quoted dates and the two payment instructions. Open **Questions** to see the blockers. Payments stay out of the checklist while unresolved. Pick the exclusion, type “No online payments for launch” and apply it. Open **View brief** to see the decision. Reopen it to correct it.
-2. Name the review and choose **Save draft**. Refresh, open it and check the answers and edits. Save again after edits to update that copy. Delete removes the stored version. The working copy stays open until reset or reload.
-3. Use **Client questions** to see what each answer settles. Conflicts come first, then scope and timing, planning and visual preferences. Choose **Ask first** to override the order for this review. Reopen a decision to bring its question back. The brief and question export follow the order.
+1. Choose **Conflicting instructions**, then **Review message**. The message gives two launch dates and both asks for and refuses payments.
+2. Under **Findings**, pick the statement that applies, type what the client said and choose **Apply decision**.
+3. Under **Questions for the client**, choose **Record answer** on the budget question and enter an amount.
+4. Under **Documents**, open the project brief, checklist or client message. Copy or download them.
+5. Choose **Save draft**, refresh the page and open the draft again.
 
-Manually edited outputs are independent. Use **Use generated text** to refresh one. Applying a decision asks before replacing manual output edits. Check the original message before sharing. Downloads contain the source request.
+## The three improvements promised at Round 2
 
-Try “Build a website or mobile app. Add a Contact page.” Select the product the client chose, enter their answer and apply it. Only the selected product and the Contact page become tasks.
+| Promised | What the app does now |
+| --- | --- |
+| **Resolve competing requirements.** Let the user record a client answer and select which statement applies. | Competing dates, budgets, product choices and features that are both requested and refused appear as conflicts with the client's exact words. You select one and record the answer. The brief, checklist and questions update, and a decision can be reopened. |
+| **Resume drafts.** Opt-in local saving, reopening and deletion with a clear retention setting. | Nothing is saved until you choose **Save draft**. You pick 1, 7, 30 or 90 days and see the deletion date. Drafts can be reopened, updated, saved automatically if you tick the box, and deleted. |
+| **Make questions more useful.** Rank them using user feedback and show the decision each question unlocks. | Each question names the decision it unlocks. **Useful** and **Less useful** change the order now and in later reviews. **Ask first** puts one question on top. |
 
-## Run from a clean checkout
+## Features
 
-Use Node.js 22 and npm with internet access for packages and Google Fonts during build.
+- Findings sorted into confirmed, unclear and missing, each backed by a quote highlighted in the original message
+- Recognises websites, apps, stores, dashboards, chatbots, logos, social posts, print design, video and more, along with common features, dates, budgets, exclusions and content responsibilities
+- A "ready to quote" check for scope, delivery date and budget
+- Client answers recorded against any question, turned into tasks or terms, and reversible
+- Editable findings, questions and documents, with undo after a removal
+- Project brief, deliverables checklist and a polite message to the client; copy, download, or open the message in email or WhatsApp
+- Optional suggestions from Google Gemini, limited to exact quotes from the message
+- Falls back to rules in the browser if the server or AI cannot be reached
+- Works on phones and with a keyboard
 
-~~~sh
+## Run it yourself
+
+You need Node.js 20.9 or newer, npm, and an internet connection for packages and fonts.
+
+```sh
 git clone https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon.git
 cd CodeWarriors_India_2026_Hackathon
 npm ci
-npm test
 npm run dev
-~~~
+```
 
-Open http://localhost:3000. For production, stop the development server, run `npm run build`, then `npm start`. Deploy the repository root as a Next.js project on Vercel.
+Open http://localhost:3000. For a production build, run `npm run build` and then `npm start`.
 
-## Implementation and data
+**Optional AI.** Create `.env.local` with `GEMINI_API_KEY=your-key` and restart. Without a key the AI button is hidden and everything else works.
 
-- React and TypeScript manage findings, client answers, source highlights and editable outputs. The Next.js route in app/api/review validates requests with Zod. Standard mode uses lib/review.ts to extract common English features, exclusions, responsibilities, dates and vague terms.
-- lib/workflow.ts groups competing dates, product alternatives and recognised scope conflicts, computes confirmed and pending items and orders questions. A user-selected quote and written answer are required to apply a choice. Original options remain visible. Decisions are recorded separately from client quotes.
-- app/drafts.tsx stores explicitly saved reviews in localStorage for 1, 7, 30 or 90 days from the last save. The app clears expired entries on load and while open. Storage is browser-specific and readable by others using the same profile. No server database. Avoid confidential data.
-- Optional AI uses Google Gemini 2.5 Flash with Flash-Lite on HTTP 503. Set GEMINI_API_KEY in .env.local or Vercel Production and restart or redeploy. Keep it server-side. AI mode sends the request to Google. Suggestions require matching quotes and start as unclear. Service errors fall back to rules.
-- The interface uses IBM Plex Sans and Serif via next/font. The app supports copying, text downloads and starting over. It does not message clients.
+**Deploy.** Import the repository into Vercel as a Next.js project. Add `GEMINI_API_KEY` there if you want AI suggestions.
 
-## Verification and limits
+## Test it
 
-Run npm test for 16 checks covering evidence, updates, scope, dates, rankings and validation. The browser test in tests/journey.py requires Python with Playwright and Chromium. Install with `python -m pip install playwright` and `python -m playwright install chromium`. With the server running, run `python -X utf8 tests/journey.py http://localhost:3000`. It uses a fresh temporary browser profile.
+```sh
+npm test            # unit tests
+npm run typecheck
+```
 
-Unusual phrasing and separate milestones can confuse the rules. AI can misinterpret real quotes. Priority is heuristic with a user override. No independent user study has been completed. Next steps are timed freelancer walkthroughs, better milestone recognition and tests for more languages.
+Browser tests need Python. See [docs/testing.md](docs/testing.md). The design is explained in [docs/architecture.md](docs/architecture.md).
+
+## Privacy
+
+- The standard review sends the message to the app's server, which does not store it.
+- The AI option sends the message to Google Gemini.
+- Drafts and question preferences stay in the browser. Anyone using the same browser profile can open the drafts.
+- Remove passwords and confidential details before pasting a message.
+
+## Known limits
+
+- The rules understand common English phrasing. Unusual wording, long multi-stage plans and other languages can be missed. Check the brief against the original message.
+- Drafts do not move between devices.
+- The AI request limit is counted separately by each server instance, so it is a basic safeguard.
+- No independent user study has been carried out.
+
+## Roadmap
+
+1. Watch five freelancers use BriefReady on real messages, and fix what slows them down.
+2. Support Hindi and Hinglish messages.
+3. Recognise milestones, so that a project can have more than one date.
+4. Let the client answer the questions through a private link.
+5. Offer accounts for people who want drafts on several devices.
 
 ## Contribution and timing
 
-Shivam Kumar is the solo participant. Significant AI assistance including OpenAI Codex was used for implementation, tests and documentation. The initial prototype files predated the Round 2 opening on 20 December at 10 AM IST. Round 3 changes were implemented on 26 December 2026 before the announced 11:59 PM IST opening. Eligibility is subject to organizer review.
+Shivam Kumar is the solo participant. AI coding assistants, including OpenAI Codex, were used significantly for implementation, tests and documentation. The first prototype files predate the Round 2 opening on 20 December at 10 AM IST. Work on the Round 3 changes began on 26 December 2026, before the announced 11:59 PM IST opening; the commit history shows the times. Eligibility is subject to organizer review.
 
 [MIT license](LICENSE)
