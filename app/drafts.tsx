@@ -9,6 +9,7 @@ type Ask = (q: { title: string; body: string; confirm: string }) => Promise<bool
 export default function Library({
   snapshot,
   dirty,
+  tab,
   open,
   onSaved,
   busy,
@@ -16,6 +17,7 @@ export default function Library({
 }: {
   snapshot: Snapshot | null;
   dirty: boolean;
+  tab: Draft['tab'];
   open: (d: Draft) => void;
   onSaved: (s: Snapshot) => void;
   busy: boolean;
@@ -68,6 +70,7 @@ export default function Library({
     try {
       const d = draftSchema.parse({
         ...snapshot,
+        tab,
         name: name.trim() || snapshot.source.slice(0, 50).trim(),
         days,
         auto,

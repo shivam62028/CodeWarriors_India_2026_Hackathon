@@ -500,7 +500,7 @@ export function makeBrief(items: Item[], questions: string[]) {
     ...(work.length ? work.map((i) => `• ${i.detail} ${source(i)}`) : ['To be confirmed with the client.']),
     ...section('Agreed terms', terms.map((i) => `• ${i.category}: ${i.detail} ${source(i)}`)),
     ...section('Out of scope', exclusions.map((i) => `• ${i.detail} ${source(i)}`)),
-    ...section('Open decisions', open.map((i) => `• ${i.category}: ${i.detail}${i.quote ? ` (Source: “${i.quote}”)` : ''}`)),
+    ...section('Open decisions', open.map((i) => `• ${i.category}: ${i.detail} — To be confirmed${i.quote ? ` (Source: “${i.quote}”)` : ''}`)),
     ...section('Questions for the client', questions.map((q, n) => `${n + 1}. ${q}`)),
   ].join('\n');
 }

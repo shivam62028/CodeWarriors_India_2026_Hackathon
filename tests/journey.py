@@ -27,8 +27,6 @@ class Page:
         self.t.get_by_role("button", name=name, exact=True).nth(n).click()
 
     def review(self, text):
-        if self.t.get_by_role("button", name="Edit message").count():
-            self.click("Edit message")
         self.t.fill("#request", text)
         self.click("Review message")
 
@@ -65,6 +63,7 @@ def conflicts(p):
     boxes = p.t.locator(".conflict")
     expect(boxes).to_have_count(2)
     p.no_overflow()
+    assert p.t.evaluate("(e => e.scrollWidth <= e.clientWidth)(document.querySelector('.jump'))"), "section links are cut off"
     assert "☐ Payments" not in p.doc("Checklist")
     for n, answer in enumerate(["Use 5 January", "No online payments at launch"]):
         box = boxes.nth(n)
@@ -75,7 +74,16 @@ def conflicts(p):
     brief = p.doc("Project brief")
     assert "Use 5 January" in brief and "No online payments at launch" in brief and "2 January" not in brief
     assert "☐ Payments" not in p.doc("Checklist")
+    p.t.fill("#output", "My own checklist")
     p.click("Reopen decision")
+    p.click("Replace my edits")
+    assert p.t.input_value("#output") != "My own checklist"
+    message = p.t.input_value("#request")
+    p.t.fill("#request", message + " Changed")
+    expect(p.t.get_by_role("button", name="Copy checklist")).to_be_disabled()
+    p.click("Undo changes")
+    expect(p.t.get_by_role("button", name="Copy checklist")).to_be_enabled()
+    expect(p.t.locator("#sourceTitle")).to_be_visible()
     assert "Competing statements" in p.doc("Project brief")
 
 
@@ -133,6 +141,7 @@ def drafts(p):
     expect(p.t.get_by_text("Changes saved automatically.")).to_be_visible()
     p.t.reload(wait_until="networkidle")
     p.click("Open Bakery")
+    assert p.t.input_value("#output") == "Edited again", "draft should reopen on the last document"
     assert p.doc("Checklist") == "Edited again"
     p.click("Copy checklist")
     assert p.t.evaluate("navigator.clipboard.readText()") == "Edited again"

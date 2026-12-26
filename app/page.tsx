@@ -89,11 +89,10 @@ function annotate(source: string, items: Item[]): ReactNode[] {
 
 export default function Home() {
   const [text, setText] = useState('');
-  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<'' | 'rules' | 'ai'>('');
   const [aiEnabled, setAiEnabled] = useState(false);
   const [error, setError] = useState('');
-  const [toast, setToast] = useState<{ text: string; undo?: Review } | null>(null);
+  const [toast, setToast] = useState<{ text: string; undo?: Review; rebuild?: boolean } | null>(null);
 
   // The review being worked on. Together these make up a saved draft.
   const [id, setId] = useState('');
@@ -108,6 +107,7 @@ export default function Home() {
 
   const [votes, setVotes] = useState<Votes>({});
   const [reached, setReached] = useState(false); // the user has got as far as the documents
+  const column = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { ask, dialog } = useDialog();
 
@@ -139,8 +139,10 @@ export default function Home() {
     (i) => !hasValidEvidence(source, i) || !i.detail.trim() || !i.category.trim(),
   );
   const canReview = !busy && text.trim().length >= 5 && text.trim().length <= 5000 && /[a-zA-Z]{2}/.test(text);
-  const canShare = !busy && !invalid.length && Boolean(output.trim());
-  const canDownload = canShare && outputs.every((o) => (drafts[o] ?? generated[o]).trim());
+  const stale = Boolean(review && text.trim() !== source);
+  const blankQuestion = rows.some((q) => !q.text.trim());
+  const canShare = !busy && !stale && !(blankQuestion && tab !== 'checklist') && !invalid.length && Boolean(output.trim());
+  const canDownload = canShare && !blankQuestion && outputs.every((o) => (drafts[o] ?? generated[o]).trim());
 
   function jump(to: string) {
     document.getElementById(to)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -164,6 +166,19 @@ export default function Home() {
     heading.current?.focus({ preventScroll: true });
     document.getElementById('results')?.scrollIntoView({ block: 'start' });
   }, [id]);
+  // Keep the left column in view while scrolling, even when it is taller than the window.
+  useEffect(() => {
+    const el = column.current;
+    if (!el) return;
+    const place = () => (el.style.top = Math.min(20, innerHeight - el.offsetHeight - 20) + 'px');
+    const watch = new ResizeObserver(place);
+    watch.observe(el);
+    window.addEventListener('resize', place);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', place);
+    };
+  }, []);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -172,7 +187,7 @@ export default function Home() {
   }, [dirty]);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), toast.undo ? 9000 : 5000);
+    const timer = setTimeout(() => setToast(null), toast.undo || toast.rebuild ? 9000 : 5000);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -182,7 +197,6 @@ export default function Home() {
     setText(next.source);
     setReview(next.review);
     setConflicts(next.conflicts);
-    setEditing(false);
     setError('');
     setToast(null);
     setReached(false);
@@ -192,7 +206,7 @@ export default function Home() {
     setAnswers(d.answers);
     setFirst(d.first);
     setDrafts(d.drafts);
-    setTab('brief');
+    setTab(d.tab);
     markSaved({
       id: d.id,
       source: d.source,
@@ -209,6 +223,7 @@ export default function Home() {
   async function analyze(mode: 'rules' | 'ai') {
     if (!canReview) return;
     const submitted = text.trim();
+    if (review && submitted === source && mode === (review.method ?? 'rules')) return jump('reviewTitle');
     if (
       review &&
       !(await ask({
@@ -275,7 +290,6 @@ export default function Home() {
     setAnswers({});
     setFirst(null);
     setDrafts({});
-    setEditing(false);
     setError('');
     setToast(null);
     setReached(false);
@@ -288,6 +302,7 @@ export default function Home() {
     const edited = outputs.filter((o) => drafts[o] !== undefined).map((o) => outputNames[o].toLowerCase());
     setToast({
       text: edited.length ? `${message} Your edited ${edited.join(' and ')} was not changed.` : message,
+      rebuild: edited.length > 0,
     });
   }
   function changeConflict(n: number, patch: Partial<Conflict>) {
@@ -381,7 +396,6 @@ export default function Home() {
     setToast({ text: 'Review downloaded. Check it before sharing.' });
   }
 
-  const showInput = !review || editing;
   const step = !review ? 1 : reached ? 3 : 2;
 
   return (
@@ -398,6 +412,7 @@ export default function Home() {
             BriefReady
           </a>
           <nav className="topNav" aria-label="Project links">
+            <span className="topNote">Drafts stay on this device</span>
             <a href="https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon">Source code</a>
           </nav>
         </div>
@@ -427,22 +442,15 @@ export default function Home() {
         </section>
 
         <div className={`workspace${review ? ' reviewed' : ''}`}>
-          <div className="requestColumn">
+          <div className="requestColumn" ref={column}>
             <section className="panel inputPanel" aria-labelledby="requestTitle">
               <div className="panelHead">
                 <h2 id="requestTitle">Client message</h2>
-                {showInput ? (
-                  <span className={`count${text.trim().length > 5000 ? ' over' : ''}`}>
-                    {text.trim().length.toLocaleString('en-IN')} of 5,000
-                  </span>
-                ) : (
-                  <button className="link" onClick={() => setEditing(true)}>
-                    Edit message
-                  </button>
-                )}
+                <span className={`count${text.trim().length > 5000 ? ' over' : ''}`}>
+                  {text.trim().length.toLocaleString('en-IN')} of 5,000
+                </span>
               </div>
-              {showInput ? (
-                <>
+              <>
                   <label className="srOnly" htmlFor="request">
                     Client message
                   </label>
@@ -491,45 +499,43 @@ export default function Home() {
                         {busy === 'ai' ? 'Asking Gemini…' : 'Review with AI suggestions'}
                       </button>
                     )}
-                    {editing && !busy && (
-                      <button
-                        className="link"
-                        onClick={() => {
-                          setText(source);
-                          setEditing(false);
-                          setError('');
-                        }}
-                      >
-                        Cancel
+                    {stale && !busy && (
+                      <button className="link" onClick={() => setText(source)}>
+                        Undo changes
                       </button>
                     )}
                   </div>
                   <p className="fine" id="requestHelp">
                     Remove passwords and private details first. The standard review uses built-in rules and stores
                     nothing.
-                    {aiEnabled && ' The AI option sends the message to Google Gemini.'}
+                    {aiEnabled && ' The AI option sends the message to Google Gemini, takes a few seconds, and marks its suggestions Unclear until you check them.'}
                   </p>
-                </>
-              ) : (
-                <>
-                  <blockquote className="letter annotated">{annotate(source, result.items)}</blockquote>
-                  <ul className="key" aria-label="Highlight key">
-                    <li>
-                      <span className="swatch confirmed" aria-hidden="true" />
-                      Confirmed
-                    </li>
-                    <li>
-                      <span className="swatch unclear" aria-hidden="true" />
-                      Unclear
-                    </li>
-                  </ul>
-                </>
-              )}
+              </>
             </section>
+            {review && (
+              <section className="panel sourcePanel" aria-labelledby="sourceTitle">
+                <div className="panelHead">
+                  <h2 id="sourceTitle">Original request</h2>
+                  <span className="count">As reviewed</span>
+                </div>
+                <blockquote className="letter annotated">{annotate(source, result.items)}</blockquote>
+                <ul className="key" aria-label="Highlight key">
+                  <li>
+                    <span className="swatch confirmed" aria-hidden="true" />
+                    Confirmed
+                  </li>
+                  <li>
+                    <span className="swatch unclear" aria-hidden="true" />
+                    Unclear
+                  </li>
+                </ul>
+              </section>
+            )}
             <Library
               busy={Boolean(busy)}
               snapshot={snapshot}
               dirty={dirty}
+              tab={tab}
               open={restore}
               onSaved={markSaved}
               ask={ask}
@@ -563,6 +569,7 @@ export default function Home() {
             ) : (
               <>
                 <nav className="jump" aria-label="Review sections">
+                  <button onClick={() => jump('requestTitle')}>Request</button>
                   <button onClick={() => jump('reviewTitle')}>Findings</button>
                   <button onClick={() => jump('questionsTitle')}>Questions ({rows.length})</button>
                   <button
@@ -592,6 +599,11 @@ export default function Home() {
                         : 'Still open: ' + status.blockers.join(', ') + '.'}
                     </span>
                   </div>
+                  {stale && (
+                    <p className="alert" role="status">
+                      The message has changed since this review. Review it again to update the results.
+                    </p>
+                  )}
                   {review.notice && <p className="alert">{review.notice}</p>}
                   {review.warning && !result.items.some((i) => i.kind === 'deliverable' && i.status === 'confirmed') && (
                     <p className="alert">{review.warning}</p>
@@ -604,6 +616,10 @@ export default function Home() {
                         <dd>{result.items.filter((i) => i.status === s).length}</dd>
                       </div>
                     ))}
+                    <div className="total">
+                      <dt>Total</dt>
+                      <dd>{result.items.length}</dd>
+                    </div>
                   </dl>
                   {Object.keys(answers).length > 0 && (
                     <p className="fine countNote">Counts include the answers recorded under Questions.</p>
@@ -619,6 +635,15 @@ export default function Home() {
                   />
                   <button className="addButton" onClick={addItem}>
                     + Add a finding
+                  </button>
+                  <button
+                    className="link viewDocs"
+                    onClick={() => {
+                      setReached(true);
+                      jump('draftTitle');
+                    }}
+                  >
+                    View documents
                   </button>
                 </section>
 
@@ -711,6 +736,12 @@ export default function Home() {
                     value={output}
                     onChange={(e) => setDrafts((all) => ({ ...all, [tab]: e.target.value }))}
                   />
+                  {stale && <p className="alert">Review the changed message before copying.</p>}
+                  {blankQuestion && (
+                    <p role="alert" className="alert">
+                      Fill in or remove blank client questions before sharing.
+                    </p>
+                  )}
                   {invalid.length > 0 ? (
                     <p role="alert" className="alert error">
                       {invalid.length === 1 ? 'One finding is' : `${invalid.length} findings are`} incomplete, so the
@@ -771,6 +802,16 @@ export default function Home() {
         {toast && (
           <div className="toast">
             {toast.text}
+            {toast.rebuild && (
+              <button
+                onClick={() => {
+                  setDrafts({});
+                  setToast({ text: 'All documents rebuilt from the review.' });
+                }}
+              >
+                Replace my edits
+              </button>
+            )}
             {toast.undo && (
               <button
                 onClick={() => {

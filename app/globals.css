@@ -251,9 +251,13 @@ a.primary, a.secondary { display: inline-flex; align-items: center; text-decorat
 .evidence textarea { flex: 1; min-width: 0; field-sizing: content; resize: none; border: 1px solid transparent; border-radius: 4px; background: none; padding: 3px 6px; font-family: var(--serif); font-size: 14px; color: var(--ink-2); }
 .evidence .bad, .item [aria-invalid=true], .questionText[aria-invalid=true] { border-color: var(--red); background: var(--red-bg); }
 .note.problem { color: var(--red); }
-.summary { grid-template-columns: repeat(3, 1fr); }
+.summary { grid-template-columns: repeat(4, 1fr); }
+.viewDocs { margin-left: 16px; }
+.topNote { font-size: 13px; color: var(--muted); }
 
 .detailInput { resize: none; }
+
+.reviewed .inputPanel textarea { min-height: 130px; }
 
 /* Message */
 .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
@@ -293,12 +297,16 @@ a.primary, a.secondary { display: inline-flex; align-items: center; text-decorat
   .reviewed .library { order: 2; }
   .reviewed .inputPanel { order: 0; }
   .reviewed .resultsColumn { order: 1; }
+  .reviewed .sourcePanel { order: 1; }
   .annotated { max-height: 13rem; }
   .jump button { min-height: 42px; }
 }
 @media (max-width: 480px) {
-  .jump { justify-content: space-between; gap: 0; }
-  .jump button { padding: 6px 7px; font-size: 13px; }
+  .topNote { display: none; }
+  .summary div { padding-inline: 10px; }
+  .jump { justify-content: space-between; gap: 0; overflow-x: auto; }
+  .jump { padding: 4px; }
+  .jump button { padding: 6px 3px; font-size: 12.5px; }
   .jump .newReview { margin: 0; }
   .summary div:nth-child(3) { border-left: 1px solid var(--rule); border-top: 0; }
   .tabs { display: grid; grid-template-columns: repeat(3, auto); width: 100%; }
