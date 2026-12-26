@@ -19,6 +19,7 @@ class Page:
         )
         self.t = self.context.new_page()
         self.t.set_default_timeout(8000)
+        self.t.set_default_navigation_timeout(30000)
         self.errors = []
         self.t.on("pageerror", lambda e: self.errors.append(str(e)))
         self.t.goto(URL, wait_until="networkidle")
@@ -87,6 +88,39 @@ def conflicts(p):
     assert "Competing statements" in p.doc("Project brief")
 
 
+def bakery_export(p):
+    p.click("Conflicting instructions")
+    source = p.t.input_value("#request")
+    p.click("Review message")
+    for n, answer in enumerate(["Use 5 January", "No online payments at launch"]):
+        box = p.t.locator(".conflict").nth(n)
+        box.locator("input").nth(n).check()
+        box.locator("textarea").fill(answer)
+        box.get_by_role("button", name="Apply decision").click()
+    budget = "₹25,000 including design and development"
+    approval = "Client approves after checking the menu, mobile layout and links."
+    for label, answer in [("How much work", budget), ("sign off", approval)]:
+        row = p.t.locator(".questionList > li").filter(has_text=label)
+        row.get_by_role("button", name="Record answer").click()
+        expect(p.t.get_by_role("button", name="Save answer")).to_be_disabled()
+        row.locator(".answerForm textarea").fill(answer)
+        p.click("Save answer")
+    expect(p.t.get_by_text("Ready to quote", exact=True)).to_be_visible()
+    docs = []
+    for name in ["Project brief", "Checklist", "Client message"]:
+        value = p.doc(name)
+        assert value.strip()
+        docs.append(value)
+        p.click("Copy " + name.lower())
+        p.t.wait_for_function("async text => (await navigator.clipboard.readText()).replaceAll('\\r','') === text", arg=value)
+    assert budget in docs[0] and approval in docs[0], docs[0]
+    with p.t.expect_download() as download:
+        p.click("Download all as .txt")
+    saved = download.value.path().read_text(encoding="utf8")
+    assert all(value in saved for value in [source, *docs])
+    p.no_overflow()
+
+
 def answers(p):
     p.review(GYM)
     rows = p.t.locator(".questionList > li")
@@ -140,6 +174,7 @@ def drafts(p):
     p.t.fill("#output", "Edited again")
     expect(p.t.get_by_text("Changes saved automatically.")).to_be_visible()
     p.t.reload(wait_until="networkidle")
+    expect(p.t.locator(".saved")).to_contain_text("Expires on")
     p.click("Open Bakery")
     assert p.t.input_value("#output") == "Edited again", "draft should reopen on the last document"
     assert p.doc("Checklist") == "Edited again"
@@ -184,7 +219,7 @@ def offline(p):
     expect(p.t.locator("#request")).to_have_value("")
 
 
-journeys = [bad_input, conflicts, answers, feedback, drafts, offline]
+journeys = [bakery_export, bad_input, conflicts, answers, feedback, drafts, offline]
 if __name__ == "__main__":
     chosen = sys.argv[2:]
     failed = False
