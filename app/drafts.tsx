@@ -154,7 +154,7 @@ export default function Library({
             {d.id === snapshot?.id && <span className="openTag">Open now</span>}
             <br />
             <span className="muted">
-              Deleted on {new Date(expires(d)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+              Expires on {new Date(expires(d)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
             </span>
           </div>
           <button
