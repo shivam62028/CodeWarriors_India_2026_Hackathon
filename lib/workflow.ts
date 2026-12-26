@@ -66,6 +66,22 @@ export function prepare(review: Review) {
     return values.map((quote, n) => ({ ...i, id: i.id + '-' + n, quote, detail: quote }));
   });
   if (dateOptions.length > 1) group('Delivery date', dateOptions);
+  const alternatives = new Set<string>();
+  for (const i of review.items) {
+    if (
+      i.status !== 'unclear' ||
+      !i.detail.startsWith('The client has offered alternatives.') ||
+      taken.has(i.id)
+    )
+      continue;
+    const options = review.items.filter((o) => o.quote === i.quote && o.detail === i.detail);
+    if (options.length < 2) continue;
+    group(
+      'Project type',
+      options.map((o) => ({ ...o, kind: 'deliverable', detail: o.category })),
+    );
+    alternatives.add(i.quote);
+  }
   const scope = review.items.filter((i) => i.kind === 'deliverable' || i.kind === 'exclusion');
   const topics = new Map<string, Item[]>();
   for (const i of scope) {
@@ -78,7 +94,9 @@ export function prepare(review: Review) {
   for (const [title, positive] of topics) {
     const pattern = new RegExp('\\b' + (title === 'payments' ? 'payments?' : title) + '\\b', 'i');
     const negatives = scope.filter(
-      (i) => i.kind === 'exclusion' && (i.category === title || pattern.test(i.quote)),
+      (i) =>
+        i.kind === 'exclusion' &&
+        (i.category === title || (i.category === 'Scope exclusions' && pattern.test(i.detail))),
     );
     if (!negatives.length) continue;
     group(title[0].toUpperCase() + title.slice(1), [
@@ -91,7 +109,11 @@ export function prepare(review: Review) {
     review: {
       ...review,
       items: review.items.filter((i) => !taken.has(i.id)),
-      questions: review.questions.filter((q) => dateOptions.length < 2 || !q.includes('calendar date')),
+      questions: review.questions.filter(
+        (q) =>
+          (dateOptions.length < 2 || !q.includes('calendar date')) &&
+          ![...alternatives].some((quote) => q.includes('“' + quote + '”')),
+      ),
     },
   };
 }
@@ -110,7 +132,9 @@ export function project(review: Review, conflicts: Conflict[]) {
         kind: 'decision',
         status: 'unclear',
         category: c.title,
-        detail: 'Conflicting instructions. Check with the client.',
+        detail:
+          'Check with the client. Options include ' +
+          c.options.map((o) => (o.category === 'Deadline' ? o.quote : o.detail)).join(' / '),
       });
     }
   }
@@ -126,14 +150,21 @@ export function ranked(review: Review, conflicts: Conflict[], first: number | nu
             index: -index - 1,
             priority: 0,
             decision:
-              c.title === 'Delivery date'
-                ? 'Agreed delivery date'
-                : 'Whether ' + c.title.toLowerCase() + ' belongs in scope',
+              c.title === 'Project type'
+                ? 'Which product to build'
+                : c.title === 'Delivery date'
+                  ? 'Agreed delivery date'
+                  : 'Whether to include ' + c.title.toLowerCase(),
             text:
               c.question ??
-              (c.title === 'Delivery date'
-                ? 'Which of the proposed delivery dates should we use?'
-                : 'Should we include ' + c.title.toLowerCase() + ' in the first release?'),
+              (c.title === 'Project type'
+                ? 'Which should we build first, ' +
+                  c.options.map((o) => o.category.toLowerCase()).join(' or ') +
+                  '?'
+                : c.title === 'Delivery date'
+                  ? 'Which of the proposed delivery dates should we use? ' +
+                    c.options.map((o) => '“' + o.quote + '”').join(' or ')
+                  : 'Should we include ' + c.title.toLowerCase() + ' in the first release?'),
           },
         ],
   );

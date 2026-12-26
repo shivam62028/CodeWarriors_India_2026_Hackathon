@@ -62,6 +62,32 @@ with sync_playwright() as p:
  assert 'Menu page' in out()
  t.fill('#request','Changed message')
  assert t.get_by_text('Copy project brief',exact=True).is_disabled()
+ t.fill('#request','Build a website or mobile app. Add a Contact page.')
+ click('Review request')
+ t.get_by_text('Project type',exact=False).first.wait_for()
+ t.locator('.options input').last.check()
+ t.locator('.conflict textarea').fill('Mobile only')
+ click('Apply decision')
+ click('Checklist')
+ assert '☐ Mobile app' in out() and '☐ Website' not in out()
+ click('Reopen decision')
+ assert '☐ Mobile app' not in out()
+ click('Save draft')
+ t.evaluate("""() => {
+ const k=Object.keys(localStorage).find(k=>k.startsWith('briefready:v1:'));
+ const d=JSON.parse(localStorage[k]);
+ d.saved=1;
+ localStorage[k]=JSON.stringify(d);
+ localStorage['briefready:v1:broken']='{';
+ }""")
+ t.reload(wait_until='networkidle')
+ assert t.locator('.saved').count()==0
+ assert t.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('briefready:v1:')).length")==1
+ click('Try the bakery example')
+ click('Review request')
+ t.wait_for_selector('#output')
+ t.locator('.categoryInput').first.fill('')
+ assert t.get_by_text('Copy project brief',exact=True).is_disabled()
  assert not errors,errors
  print('PASS')
  b.close()

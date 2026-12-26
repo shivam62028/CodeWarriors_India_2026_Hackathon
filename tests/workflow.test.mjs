@@ -52,3 +52,25 @@ test('reject invalid requests and broken local records', () => {
     assert.equal(requestSchema.safeParse({ text }).success, false);
   assert.equal(draftSchema.safeParse({ source: 'broken' }).success, false);
 });
+
+test('choosing a product replaces the open choice with a single deliverable', () => {
+  const { review, conflicts } = prepare(reviewRequest('Build a website or mobile app. Add a Contact page.'));
+  const c = conflicts[0];
+  assert.equal(c.title, 'Project type');
+  Object.assign(c, { choice: c.options[1].id, answer: 'Mobile only', applied: true });
+  const list = makeChecklist(project(review, conflicts).items);
+  assert.match(list, /Mobile app/);
+  assert.doesNotMatch(list, /Website/);
+  assert.ok(!ranked(review, conflicts).some((q) => q.text.includes('website')));
+});
+test('resolving payments preserves the separate analytics exclusion', () => {
+  const { review, conflicts } = prepare(
+    reviewRequest('Include payments. Do not add payments and analytics.'),
+  );
+  assert.equal(conflicts.length, 1);
+  assert.ok(review.items.some((i) => i.kind === 'exclusion' && i.detail === 'Exclude analytics'));
+});
+test('a requested website with a by-date has a deadline', () => {
+  const { items } = reviewRequest('Build a website by 12 March.');
+  assert.ok(items.some((i) => i.category === 'Deadline' && i.status === 'confirmed'));
+});

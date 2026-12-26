@@ -21,11 +21,11 @@ const vague = [
 const add = (items: Item[], item: Omit<Item, 'id'>) => items.push({ ...item, id: `item-${items.length + 1}` });
 
 const datePattern = /\b(?:by|before|on|due(?:\s+on)?)\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?)\b/i;
-const tentative = /\b(?:maybe|might|possibly|optional|could (?:add|include|need)|if possible|if time allows|later|not sure)\b/i;
+const tentative = /\b(?:maybe|perhaps|might|possibly|optional|could (?:add|include|need)|if possible|if time allows|later|not sure)\b/i;
 const negative = /\b(?:no|not|never|exclude|excluded|without|skip|avoid|remove|unnecessary|out of scope)\b|n['’]t\b/i;
 const directRequest = /\b(?:build|create|design|develop|need|want|add|include|deliver|redesign|make|set up|launch)\b/i;
 const existing = /\b(?:existing|current|already have|own|example|reference)\b/i;
-const explicitExclusion = /^(?:(?:please\s+)?(?:do not|don['’]t)\s+(?:add|include|build|implement|enable|use)\s+|(?:please\s+)?(?:skip|exclude|avoid)\s+|no\s+|without\s+)/i;
+const explicitExclusion = /^(?:(?:we|i)\s+)?(?:(?:please\s+)?(?:do not|don['’]t)\s+(?:add|include|build|implement|enable|use|want|need)\s+|(?:please\s+)?(?:skip|exclude|avoid)\s+|no\s+|without\s+)/i;
 const approvalPattern = /\b(?:approved when|complete when|acceptance criteria\s*:)\s*\S/i;
 const deliveryIntent = /\b(?:launch|go live|ship|deliver(?:y|ed)?|release|deadline|due|ready|finish(?:ed)?|completed?|submission)\b/i;
 const scopePatterns = [
@@ -69,7 +69,7 @@ export function reviewRequest(text: string): Review {
       const safe = !uncertain && !excluded && isRequest;
       scopeFound ||= safe;
       if (isExclusion) {
-        add(items, { category: 'Scope exclusions', status: 'confirmed', detail: clause, quote: clause, note: 'These features are outside the requested scope.', kind: 'exclusion' });
+        for (const feature of new Set(scope)) add(items, { category: 'Scope exclusions', status: 'confirmed', detail: scope.length === 1 ? clause : 'Exclude ' + feature, quote: clause, note: 'These features are outside the requested scope.', kind: 'exclusion' });
       } else if (safe) {
         for (const feature of new Set(scope)) {
           add(items, { category: 'Pages and features', status: 'confirmed', detail: feature, quote: clause, note: 'The request includes this feature.', kind: 'deliverable' });
@@ -87,7 +87,7 @@ export function reviewRequest(text: string): Review {
       add(items, { category: 'Approval', status: 'confirmed', detail: clause, quote: clause, note: 'The request states a condition for approval.', kind: 'decision' });
     }
     const revisesDate = dates.length > 0 && /^(?:actually|instead|correction)\b/i.test(clause);
-    if (datePattern.test(clause) && (deliveryIntent.test(clause) || revisesDate) && !isApproval) dates.push(clause);
+    if (datePattern.test(clause) && (deliveryIntent.test(clause) || revisesDate || (isRequest && /\bby\s/i.test(clause) && outputs.some(o=>o.pattern.test(clause)))) && !isApproval) dates.push(clause);
   }
   const dateValues = new Set(dates.flatMap(clause => Array.from(clause.matchAll(new RegExp(datePattern.source, 'gi')), match =>
     match[0].toLowerCase().replace(/^(?:by|before|on|due(?:\s+on)?)\s+/, ''))));

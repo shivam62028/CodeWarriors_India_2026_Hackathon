@@ -95,7 +95,16 @@ export default function Home() {
       ) + result.record
     : '';
   const checklist = review ? makeChecklist(result.items) : '';
-  const questions = ['QUESTIONS FOR THE CLIENT', ...rows.map((q, i) => i + 1 + '. ' + q.text)].join('\n');
+  const questions =
+    rows.length === 0
+      ? 'No open questions remain.'
+      : ['QUESTIONS FOR THE CLIENT', ...rows.map((q, i) => i + 1 + '. ' + q.text)].join('\n');
+  const emptyQuestions = rows.some((r) => !r.text.trim());
+  const blankDocument = [
+    drafts.brief ?? brief,
+    drafts.checklist ?? checklist,
+    drafts.questions ?? questions,
+  ].some((v) => !v.trim());
   const output = drafts[tab] ?? { brief, checklist, questions }[tab];
   function jump(to: string) {
     setExporting(to === 'draftTitle');
@@ -185,7 +194,11 @@ export default function Home() {
       setDrafts({});
       setTab('brief');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not review this request.');
+      setError(
+        e instanceof DOMException && e.name === 'TimeoutError'
+          ? 'Review timed out. Try the standard review again.'
+          : 'Could not review this request. Check your connection and retry.',
+      );
     } finally {
       setBusy(false);
     }
@@ -257,7 +270,9 @@ export default function Home() {
     );
   }
   const stale = Boolean(review && text.trim() !== source);
-  const invalid = result.items.filter((i) => !hasValidEvidence(source, i));
+  const invalid = result.items.filter(
+    (i) => !hasValidEvidence(source, i) || !i.detail.trim() || !i.category.trim(),
+  );
   const counts = order.map((s) => ({ status: s, n: result.items.filter((i) => i.status === s).length }));
   const total = result.items.length;
   const canReview = !busy && text.trim().length >= 5 && text.length <= 5000 && /[a-zA-Z]/.test(text);
@@ -449,8 +464,8 @@ export default function Home() {
                     </tbody>
                   </table>
                   <p className="emptyNote">
-                    Only confirmed points enter the brief. Everything else is marked <em>To be confirmed</em>{' '}
-                    and becomes a question for the client.
+                    Only confirmed work becomes a checklist task. Everything else is marked{' '}
+                    <em>To be confirmed</em> and becomes a question for the client.
                   </p>
                 </div>
               ) : (
@@ -470,6 +485,12 @@ export default function Home() {
                               disabled={c.applied || stale}
                               onChange={() => changeConflict(n, { choice: o.id })}
                             />
+                            {c.title === 'Project type' && (
+                              <strong>
+                                {o.category}
+                                <br />
+                              </strong>
+                            )}
                             “{o.quote}”
                           </label>
                         ))}
@@ -521,8 +542,8 @@ export default function Home() {
                     )}
                   {invalid.length > 0 && (
                     <p role="alert" className="alert error">
-                      {invalid.length} {invalid.length === 1 ? 'point has a quote' : 'points have quotes'}{' '}
-                      that do not match the request. Fix the quote or mark the point Missing before copying.
+                      Check {invalid.length} incomplete findings. Fill in the category and detail, then use an
+                      exact quote or mark the finding Missing.
                     </p>
                   )}
                   {order.map((status) => {
@@ -540,6 +561,7 @@ export default function Home() {
                               <div className="itemTop">
                                 <input
                                   aria-label="Category"
+                                  aria-invalid={!item.category.trim()}
                                   className="categoryInput"
                                   value={item.category}
                                   onChange={(e) => updateItem(item.id, { category: e.target.value })}
@@ -568,6 +590,7 @@ export default function Home() {
                               </div>
                               <textarea
                                 aria-label={`${item.category} detail`}
+                                aria-invalid={!item.detail.trim()}
                                 className="detailInput"
                                 rows={2}
                                 value={item.detail}
@@ -620,6 +643,11 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+                {emptyQuestions && (
+                  <p role="alert" className="alert">
+                    Fill in or remove blank client questions before sharing.
+                  </p>
+                )}
                 {tab === 'questions' && (
                   <ol className="questionEditor">
                     {rows.map(({ text: q, index: n, priority, decision }, position) => (
@@ -633,7 +661,18 @@ export default function Home() {
                         <button
                           className="link"
                           aria-pressed={first === n}
-                          onClick={() => setFirst(first === n ? null : n)}
+                          onClick={() => {
+                            if (drafts.questions !== undefined || drafts.brief !== undefined) {
+                              if (
+                                !confirm(
+                                  'Rebuild the brief and questions in this order? This replaces manual edits to those two outputs.',
+                                )
+                              )
+                                return;
+                              setDrafts({ checklist: drafts.checklist });
+                            }
+                            setFirst(first === n ? null : n);
+                          }}
                         >
                           {first === n ? 'Undo priority' : 'Ask first'}
                         </button>
@@ -720,25 +759,37 @@ export default function Home() {
                   value={output}
                   onChange={(e) => setDrafts((current) => ({ ...current, [tab]: e.target.value }))}
                 />
+                {blankDocument && (
+                  <p className="alert">
+                    One document is blank. Restore its generated text or fill it in before downloading all
+                    three.
+                  </p>
+                )}
                 <div className="deliverActions">
                   <span role="status" className="statusText">
                     {stale
                       ? 'Review the changed request before copying.'
                       : invalid.length
-                        ? 'Fix the quotes in the review before copying.'
+                        ? 'Complete the findings before copying.'
                         : notice}
                   </span>
                   <div className="shareActions">
                     <button
                       className="secondary"
-                      disabled={busy || stale || invalid.length > 0}
+                      disabled={busy || stale || invalid.length > 0 || emptyQuestions || blankDocument}
                       onClick={downloadReview}
                     >
                       Download all as .txt
                     </button>
                     <button
                       className="primary"
-                      disabled={busy || stale || invalid.length > 0 || !output.trim()}
+                      disabled={
+                        busy ||
+                        stale ||
+                        invalid.length > 0 ||
+                        (emptyQuestions && tab !== 'checklist') ||
+                        !output.trim()
+                      }
                       onClick={copy}
                     >
                       Copy {outputNames[tab].toLowerCase()}

@@ -226,3 +226,12 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 #requestTitle {scroll-margin-top:95px}
 .questionEditor .link {display:block;margin-bottom:6px;font-size:13px}
 @media(min-width:861px){.requestColumn {max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}.jump {grid-row:1;position:sticky;top:0;z-index:3}}
+
+.item [aria-invalid=true] {border-color:var(--red);background:var(--red-bg)}
+.questionEditor .link[aria-pressed=true] {font-weight:600;color:var(--ok)}
+@media(max-width:480px){
+  .tabs {width:100%;display:grid;grid-template-columns:auto auto auto}
+  .tabs button {font-size:12px;padding:7px 2px;min-height:36px}
+  .options label {flex-basis:100%}
+  .jump {gap:2px}
+}
