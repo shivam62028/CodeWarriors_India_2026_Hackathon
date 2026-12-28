@@ -104,7 +104,7 @@ bullets([
     'Removing a finding can be undone, and leaving with unsaved work gives a warning.',
     'Damaged drafts, bad input and a lost connection are handled with a clear message.',
     'The layout was redone for phones as well as laptops.',
-    'The review understands more everyday wording. On 27 December I found that “customers should order cakes online and pay by card” was reported as having no features. That is fixed, and the sentence is now one of the tests.',
+    'The review understands more everyday wording. Testing on 27 December showed that “customers should order cakes online and pay by card” was reported as having no features. That is fixed, and the sentence is now one of the tests.',
 ])
 
 text('5. Complete feature list', h1)
@@ -146,7 +146,7 @@ table([
     ['Drafts', 'Saving twice, refreshing, automatic saving, deleting, expiry and damaged data all behaved correctly.'],
     ['AI review', 'Worked on the live site. The suggestions were marked Unclear and their quotes were found in the message.'],
 ], [104, WIDTH - 104])
-text('A few page loads on the live site timed out during earlier testing and passed when repeated. I did not find the cause. The browser tests use Chromium only: Safari, Firefox, real phones and heavy traffic have not been tested, and no freelancers outside the project have tried it yet.')
+text('A few page loads on the live site timed out during earlier testing and passed when repeated. The cause was not found. The browser tests use Chromium only: Safari, Firefox, real phones and heavy traffic have not been tested, and no freelancers outside the project have tried it yet.')
 text('To repeat the checks, run <b>npm ci</b>, <b>npm test</b> and <b>npm run build</b>. The browser tests are explained in docs/testing.md.')
 
 story.append(PageBreak())
@@ -169,7 +169,14 @@ table([
 ], [140, WIDTH - 140])
 
 text('10. Contribution and timing', h1)
-text('I am the only participant in this team. I used AI coding assistants, including OpenAI Codex and Claude, for a significant part of the code, tests and documentation, and I am responsible for reviewing and submitting the work.')
+text('I am the only participant in this team, and I directed the project from start to finish. My part of the work was:')
+bullets([
+    '<b>Product direction.</b> I set the goals for each round of changes and decided what went into the final version.',
+    '<b>Design decisions.</b> I turned down an earlier design because it looked childish, and asked for the formal layout the app has now.',
+    '<b>Review and corrections.</b> When a redesign dropped parts I wanted, I had them put back, including the original request panel and the finding totals.',
+    '<b>Final checks.</b> I asked for the finished site to be tested again before submission and approved the wording fix described in section 4.',
+])
+text('I used AI coding assistants, including OpenAI Codex and Claude, as tools for a significant part of the code, tests and documentation. The product decisions were mine, and I am responsible for the work I am submitting.')
 text('The first prototype files were made before Round 2 opened. Work on Round 3 began on 26 December 2026, before the announced 11:59 PM IST opening, and continued after it. The commit history shows the times. Eligibility is for the organisers to decide.')
 
 
