@@ -136,15 +136,15 @@ table([
 text('The standard review does not store the message. The AI option sends it to Google Gemini, and the page asks users to remove passwords and private details first. The Gemini key stays on the server. Drafts and question preferences are kept in the browser’s local storage.')
 
 text('7. Testing', h1)
-text('These checks were run on 26 and 27 December 2026.')
+text('These checks were run from 26 to 28 December 2026.')
 table([
     ['Check', 'Result'],
-    ['Unit tests', '30 of 30 passed. They cover the review rules, conflicts, answers, question order, readiness and saved drafts.'],
+    ['Unit tests', '34 of 34 passed. They cover the review rules, conflicts, answers, question order, readiness, saved drafts and Gemini replies.'],
     ['Browser tests', '7 journeys at phone (375 px) and laptop (1366 px) width. All 14 runs passed on the live site and on a local production build.'],
     ['Full bakery journey', 'Budget and approval appeared in the brief, the status reached Ready to quote, and the copied and downloaded text matched the screen.'],
     ['Bad input', 'Empty, too short, too long and malformed requests were refused. Unknown pages returned a 404.'],
     ['Drafts', 'Saving twice, refreshing, automatic saving, deleting, expiry and damaged data all behaved correctly.'],
-    ['AI review', 'Worked on the live site. The suggestions were marked Unclear and their quotes were found in the message.'],
+    ['AI review', 'Suggestions were marked Unclear and their quotes were found in the message. Checks on 28 December found that some Gemini replies were being rejected and the backup model had been withdrawn. Both were fixed and tested again.'],
 ], [104, WIDTH - 104])
 text('A few page loads on the live site timed out during earlier testing and passed when repeated. The cause was not found. The browser tests use Chromium only: Safari, Firefox, real phones and heavy traffic have not been tested, and no freelancers outside the project have tried it yet.')
 text('To repeat the checks, run <b>npm ci</b>, <b>npm test</b> and <b>npm run build</b>. The browser tests are explained in docs/testing.md.')
@@ -155,6 +155,7 @@ bullets([
     'The rules expect ordinary English. Unusual wording, Hindi and Hinglish can be missed, so the brief should be checked against the message.',
     'A project with several stages and dates has to be corrected by hand.',
     'Drafts do not move between devices, and anyone using the same browser profile can open them.',
+    'Gemini is sometimes busy. The app tries again with a second model, then falls back to the standard review.',
     'The limit on AI requests is counted by each server separately, so it is only a basic safeguard.',
 ])
 
