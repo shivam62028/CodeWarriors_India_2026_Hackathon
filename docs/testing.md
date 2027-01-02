@@ -2,7 +2,7 @@
 
 ## Unit tests
 
-`npm test` runs 27 tests on the rules, conflicts, answers, question order, readiness and saved draft format. They use realistic client messages and need no setup beyond `npm ci`.
+`npm test` runs 34 tests on the rules, conflicts, answers, question order, readiness, saved draft format and the handling of Gemini replies (with a stand-in for Gemini). They use realistic client messages and need no setup beyond `npm ci`.
 
 ## Browser tests
 

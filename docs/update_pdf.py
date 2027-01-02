@@ -1,112 +1,194 @@
+"""Builds docs/BriefReady_Round3.pdf. Run: python docs/update_pdf.py (needs reportlab, Windows fonts)."""
 from pathlib import Path
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
-from reportlab.lib.styles import ParagraphStyle
+
 from reportlab.lib.colors import HexColor
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-root = Path(__file__).resolve().parent
-pdfmetrics.registerFont(TTFont('Segoe', 'C:/Windows/Fonts/segoeui.ttf'))
-pdfmetrics.registerFont(TTFont('SegoeBold', 'C:/Windows/Fonts/segoeuib.ttf'))
-styles = {
- 'title': ParagraphStyle('title', fontName='SegoeBold', fontSize=29, leading=36, textColor=HexColor('#173d37'), spaceAfter=16),
- 'h': ParagraphStyle('h', fontName='SegoeBold', fontSize=12, leading=17, textColor=HexColor('#173d37'), spaceBefore=12, spaceAfter=6),
- 'p': ParagraphStyle('p', fontName='Segoe', fontSize=10.5, leading=16, textColor=HexColor('#243e37'), spaceAfter=9),
- 'small': ParagraphStyle('small', fontName='Segoe', fontSize=9, leading=13, textColor=HexColor('#52645f'), spaceAfter=9),
-}
-story=[]
-def p(t,s='p'): story.append(Paragraph(t,styles[s]))
-def h(t): p(t,'h')
-def page(): story.append(PageBreak())
-p('ROUND 3 / FINAL PRODUCT REPORT','small')
-p('BriefReady','title')
-p('Know what to ask before you quote')
-p('PowerRangersSPD · Shivam Kumar · CodeWarriors India 2026','small')
-p('Updated 26 December 2026','small')
-h('Working product and source code')
-p('<link href="https://briefready-codewarriors.vercel.app/">briefready-codewarriors.vercel.app</link>')
-p('<link href="https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon">github.com/shivam62028/CodeWarriors_India_2026_Hackathon</link>','small')
-h('Why I built it')
-p('Freelancers often receive a short client message that mixes firm requirements with vague ideas and conflicting instructions. Quoting too early can lead to extra work and disagreements about what was agreed. BriefReady helps review that message before the freelancer commits to a price or delivery date.')
-p('The app separates confirmed requirements, unclear wording and missing decisions. It keeps the client’s original words as evidence and turns the result into an editable project brief, deliverables checklist and message to the client. No account is needed.')
-h('The journey a judge can try')
-p('Choose Conflicting instructions and select Review message. The bakery example asks for a website and Menu page, both requests and refuses payments, and gives two launch dates. Resolve the conflicts by choosing 5 January and no payments at launch, then record what the client confirmed.')
-p('Record a budget of ₹25,000 and approval criteria covering the Menu page, mobile layout and website links. The brief updates with those answers and the status becomes Ready to quote. The user can edit, copy or download the documents, save a draft and reopen it after a refresh.')
-p('Ready to quote reflects the app’s checks. The user still reviews the result against the client’s request before sharing it.','small')
-page()
-p('The three promised improvements','title')
-p('All three commitments carried forward from Round 2 are implemented in the live product.','small')
-h('1. Resolve conflicting requirements')
-p('Competing statements appear together in the client’s own words. The user selects the statement that applies and records the client’s answer. The brief, checklist and questions update from that decision. A decision can be reopened if the client changes their mind.')
-p('The bakery tests confirmed both date and payment conflicts. Selecting 5 January removed the competing date from agreed terms. Refusing payments kept them off the checklist and placed them out of scope.')
-h('2. Save, reopen and delete drafts')
-p('Saving is optional. Users can name a draft, choose a retention period of 1, 7, 30 or 90 days, reopen it after a refresh, update it and delete it with confirmation. Automatic saving of further changes is available after the first save.')
-p('The saved-draft label now reads “Expires on” so a future retention date is clear. Tests covered repeated saving, automatic saving, restoration of edits, cancelled and confirmed deletion, expiry and damaged records. Drafts remain in the same browser profile.')
-h('3. Put useful questions first')
-p('Each question shows the decision its answer unlocks. Conflicts lead the standard order, followed by information needed for a quote and planning. Ask first puts one question on top. Useful and Less useful change the order and retain preferences for that question type in the browser.')
-p('Tests checked ranking changes, reset behaviour and feedback affecting a later review. The bakery budget question could be moved ahead of the remaining questions.')
-h('Other improvements after Round 2')
-p('Open questions now accept recorded client answers, including budget and approval. Scope answers can update the checklist and decisions can be reopened. The interface shows the original request, finding totals and a way to rebuild edited documents with confirmation.')
-p('Other reliability work includes input errors, unsaved-work prompts, undo after removal, damaged-draft handling and mobile layout adjustments. Standard review remains available when AI or the review server cannot be reached.')
-page()
-p('Completed product and architecture','title')
-h('Complete feature list')
-for t in [
-'Review messages from 5 to 5,000 characters, with findings sorted into confirmed, unclear and missing.',
-'Recognise common deliverables, features, dates, budgets, exclusions and content responsibilities, with source quotes highlighted in the original message.',
-'Resolve conflicting instructions, record and reopen client answers, and check readiness to quote.',
-'Rank questions, collect usefulness feedback and show the decision each answer unlocks.',
-'Edit findings, questions and documents, add missing points and undo a removal.',
-'Generate a project brief, deliverables checklist and client message. Copy each document or download all three with the original request.',
-'Open the prepared client message in email or WhatsApp for the user to review and send.',
-'Save, reopen, update and delete local drafts, with retention settings and optional automatic saving.',
-'Request Google Gemini suggestions, filter them against exact source quotes and mark accepted suggestions Unclear.',
-'Use the standard rules when AI fails, or run the rules in the browser when the review server is unreachable.'
-]: p('• '+t,'small')
-h('How the parts fit together')
-p('BriefReady is a Next.js 15 application using React and TypeScript, hosted on Vercel. Zod validates API input and saved data. There is no database. The browser sends a message to the review API, which runs the rules engine and returns findings and questions.')
-p('A decision layer groups competing statements and combines the findings with recorded answers. Documents are recalculated from that state, allowing a decision to be reversed without losing the original request. Drafts and question preferences use browser local storage.')
-p('The AI option calls Gemini from the server using GEMINI_API_KEY. The key stays out of the browser. Suggestions without an exact quote from the message are dropped. If Gemini fails, the user receives the standard review with a notice.')
-p('The standard API does not store client messages. AI review sends the message to Google Gemini. The interface asks users to remove passwords and private details first.','small')
-page()
-p('Testing and observed results','title')
-p('Verified on 26 December 2026. These results describe the checks actually run.','small')
-h('27 automated tests passed')
-p('The suite covers review rules, evidence validation, conflicts, answers, question ordering, readiness and the saved-draft format. The production build also passed.')
-h('14 browser runs passed on the live site')
-p('Seven journeys ran at 375 px and 1366 px in Chromium. All 14 runs passed on the public Vercel URL and on the local production build. The journeys cover bakery export, bad input, conflicts, answers, feedback, drafts and offline review.')
-h('Budget, approval and document checks')
-p('The bakery journey recorded a ₹25,000 budget and approval criteria, verified both in the brief and checked Ready to quote. It copied the brief, checklist and client message and compared the clipboard text with each displayed document. The downloaded file was checked for the original request and all three documents.')
-h('Live Gemini review')
-p('Successful server responses reported method “ai” on both desktop and phone widths. The desktop request returned three suggestions and the phone request returned two. The checks confirmed that suggestions were marked Unclear and their quotes appeared in the source request. AI was tested separately from the repeatable browser suite.')
-h('Draft and reliability checks')
-p('Live draft checks confirmed the “Expires on” label. Saving twice, automatic saving, reopening after refresh, deletion confirmation, expired records and damaged data passed. Other checks covered invalid requests, stale output, undo, unknown pages and offline review.')
-h('Observed limitations of verification')
-p('Some live connections timed out during testing. Later requests and the complete live browser suite passed. The cause of the intermittent timeouts was not established. No uptime guarantee is claimed.')
-p('Testing used Chromium at phone and desktop widths. Safari, Firefox, real-device testing, large-scale load testing and an independent user study were not part of this verification. Gemini responses vary and depend on availability and quota.','small')
-h('Reproduce the checks')
-p('Run npm ci, npm test and npm run build, then npm start. Install Python Playwright and its Chromium browser, then run python -X utf8 tests/journey.py http://localhost:3000. Full instructions are in README.md and docs/testing.md.','small')
-page()
-p('Limits and future development','title')
-h('Current product limits')
-p('The rules work best with common English project wording. Unusual phrasing, other languages and projects with multiple milestones may need manual corrections. The user should check the brief against the original message.')
-p('Drafts do not sync between devices. Anyone using the same browser profile can open them, and clearing browser data removes them. The AI request limit is a basic per-server safeguard. The app prepares client messages but the user sends them.')
-h('Roadmap')
-for title, detail in [
-('Test with freelancers','Observe five freelancers reviewing real client messages, then fix missed findings and confusing steps.'),
-('Hindi and Hinglish','Extend request recognition and test common mixed-language messages.'),
-('Milestones','Represent several stages with separate deliverables, dates and approval points.'),
-('Client answer link','Let a client answer open questions through a private link, with clear access and retention controls.'),
-('Optional account sync','Allow users who need it to carry drafts across devices while keeping the current account-free workflow.')]:
- h(title); p(detail)
-h('Contribution and timing')
-p('Shivam Kumar is the solo participant under team PowerRangersSPD. AI coding assistants, including OpenAI Codex, were used significantly for implementation, tests and documentation. The participant is responsible for reviewing and submitting the work.','small')
-p('The first prototype files predate the Round 2 opening. Round 3 work began on 26 December 2026 before the announced 11:59 PM IST opening. The repository history records the timing. Eligibility remains subject to organizer review.','small')
-h('References for this report')
-p('Product behaviour and test results come from the deployed app and repository checks. The verification baseline includes commits 5d512b9 (expiry label) and f3eb387 (client answers and export tests). Round 3 requirements come from the organizer instructions supplied by the participant. README.md, docs/architecture.md and docs/testing.md provide setup and implementation details.','small')
-def footer(c,d):
- c.setStrokeColor(HexColor('#d9a532')); c.setLineWidth(2); c.line(52,800,543,800)
- c.setFont('Segoe',8); c.setFillColor(HexColor('#52645f'))
- c.drawString(52,29,'BriefReady / PowerRangersSPD / Round 3')
- c.drawRightString(543,29,str(d.page))
-doc=SimpleDocTemplate(str(root/'BriefReady_Round3.pdf'),pagesize=(595.28,841.89),leftMargin=52,rightMargin=52,topMargin=56,bottomMargin=49,title='BriefReady - Round 3 Final Product Report',author='Shivam Kumar | PowerRangersSPD')
-doc.build(story,onFirstPage=footer,onLaterPages=footer)
+from reportlab.platypus import Image, KeepTogether, ListFlowable, ListItem, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table
+
+ROOT = Path(__file__).resolve().parent
+SITE = 'https://briefready-codewarriors.vercel.app/'
+REPO = 'https://github.com/shivam62028/CodeWarriors_India_2026_Hackathon'
+WIDTH = 595.28 - 2 * 62
+
+for name, file in [('Body', 'calibri'), ('Body-Bold', 'calibrib'), ('Body-Italic', 'calibrii'), ('Body-BoldItalic', 'calibriz')]:
+    pdfmetrics.registerFont(TTFont(name, f'C:/Windows/Fonts/{file}.ttf'))
+pdfmetrics.registerFontFamily('Body', normal='Body', bold='Body-Bold', italic='Body-Italic', boldItalic='Body-BoldItalic')
+
+INK, NAVY, GREY, LINE = HexColor('#1c1c1c'), HexColor('#1e3a5f'), HexColor('#5a5a5a'), HexColor('#bfc5cc')
+body = ParagraphStyle('body', fontName='Body', fontSize=11, leading=15.2, textColor=INK, spaceAfter=8)
+title = ParagraphStyle('title', parent=body, fontName='Body-Bold', fontSize=26, leading=31, textColor=NAVY, spaceAfter=2)
+subtitle = ParagraphStyle('subtitle', parent=body, fontSize=13.5, leading=18, textColor=GREY, spaceAfter=10)
+h1 = ParagraphStyle('h1', parent=body, fontName='Body-Bold', fontSize=15.5, leading=20, textColor=NAVY, spaceBefore=13, spaceAfter=5, keepWithNext=1)
+h2 = ParagraphStyle('h2', parent=body, fontName='Body-Bold', fontSize=11.5, leading=16, spaceBefore=5, spaceAfter=2, keepWithNext=1)
+caption = ParagraphStyle('caption', parent=body, fontName='Body-Italic', fontSize=9.5, leading=12.5, textColor=GREY, spaceBefore=4, spaceAfter=10)
+cell = ParagraphStyle('cell', parent=body, fontSize=10.3, leading=13.6, spaceAfter=0)
+
+story = []
+
+
+def text(value, style=body):
+    story.append(Paragraph(value, style))
+
+
+def link(url):
+    return f'<link href="{url}" color="#1a56a0">{url.removeprefix("https://").rstrip("/")}</link>'
+
+
+def bullets(items):
+    story.append(ListFlowable([ListItem(Paragraph(i, ParagraphStyle('li', parent=body, spaceAfter=3)), leftIndent=16) for i in items],
+                              bulletType='bullet', bulletFontSize=8, bulletOffsetY=-2, leftIndent=16))
+    story.append(Spacer(1, 6))
+
+
+def table(rows, widths, header=True):
+    data = [[Paragraph(f'<b>{c}</b>' if (header and r == 0) else c, cell) for c in row] for r, row in enumerate(rows)]
+    style = [('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LINEBELOW', (0, 0), (-1, -1), 0.5, LINE),
+             ('LEFTPADDING', (0, 0), (-1, -1), 4), ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+             ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]
+    if header:
+        style.append(('LINEBELOW', (0, 0), (-1, 0), 1, NAVY))
+    story.append(Table(data, colWidths=widths, hAlign='LEFT', style=style))
+    story.append(Spacer(1, 10))
+
+
+def figure(file, width, words):
+    path = str(ROOT / 'images' / file)
+    w, h = ImageReader(path).getSize()
+    frame = Table([[Image(path, width, width * h / w)]], hAlign='LEFT',
+                  style=[('BOX', (0, 0), (-1, -1), 0.5, LINE)] + [(f'{s}PADDING', (0, 0), (-1, -1), 0) for s in ('LEFT', 'RIGHT', 'TOP', 'BOTTOM')])
+    story.append(KeepTogether([frame, Paragraph(words, caption)]))
+
+
+text('BriefReady', title)
+text('Know what to ask before you quote', subtitle)
+table([
+    ['<b>Submission</b>', 'CodeWarriors India 2026, Round 3'],
+    ['<b>Team</b>', 'PowerRangersSPD (solo): Shivam Kumar'],
+    ['<b>Live project</b>', link(SITE)],
+    ['<b>Source code</b>', link(REPO)],
+    ['<b>Updated</b>', '28 December 2026'],
+], [88, WIDTH - 88], header=False)
+
+text('1. The problem', h1)
+text('A freelancer often gets a job as a few lines on WhatsApp or email. The message might ask for a website, mention payments, rule payments out again two lines later, and give two different launch dates. If the freelancer quotes from that, the missing details turn into unpaid work or an argument.')
+text('BriefReady reads the message before the quote goes out. It sorts what the client said into confirmed, unclear and missing, and keeps the client’s exact words next to each point. From there it writes a project brief, a checklist and a message to send back to the client. There is nothing to sign up for.')
+
+text('2. Try it in two minutes', h1)
+story.append(ListFlowable([ListItem(Paragraph(i, ParagraphStyle('li', parent=body, spaceAfter=3)), leftIndent=18) for i in [
+    'Open the site, choose the <b>Conflicting instructions</b> example and press <b>Review message</b>. A bakery wants a website, but has asked for payments and refused them, and has given two launch dates.',
+    'Settle both conflicts. For example, pick 5 January and no payments at launch, and note what the client said.',
+    'Under Questions, record a budget of ₹25,000 and what the client will check before approving the work.',
+    'The status changes to <b>Ready to quote</b>. Copy or download the documents, or save the draft and refresh the page to see it come back.',
+]], bulletType='1', bulletFormat='%s.', bulletFontName='Body', bulletFontSize=11, leftIndent=18))
+story.append(Spacer(1, 8))
+figure('review.png', 330, 'Figure 1. The bakery message on the left and the two conflicts found in it on the right.')
+
+text('3. The three improvements promised in Round 2', h1)
+text('Resolve competing requirements', h2)
+text('When a message contradicts itself, both statements are shown side by side in the client’s words. You choose the one that applies and write down the client’s answer. The brief, checklist and remaining questions follow that choice, and it can be reopened if the client changes their mind. In the bakery example, refusing payments takes them off the checklist and lists them as out of scope.')
+figure('conflict.png', 360, 'Figure 2. Choosing between two launch dates.')
+text('Resume drafts', h2)
+text('A review can be saved under a name and kept for 1, 7, 30 or 90 days. It survives a refresh, shows its expiry date, and asks before it is deleted. After the first save, later changes can be saved automatically. Drafts stay in the browser, so client messages are not kept on a server.')
+text('Make questions more useful', h2)
+text('Every question says which decision it unlocks. Conflicts come first, then whatever is needed for a price, then planning details. <b>Ask first</b> moves a question to the top. Marking questions <b>Useful</b> or <b>Less useful</b> changes the order, and the browser remembers this for later reviews.')
+figure('questions.png', 320, 'Figure 3. Questions in order, each with the decision it unlocks.')
+
+story.append(PageBreak())
+text('4. Other changes since Round 2', h1)
+bullets([
+    'Client answers can be recorded against any open question, and they update the documents.',
+    'The original request stays on screen with the matching phrases highlighted.',
+    'Removing a finding can be undone, and leaving with unsaved work gives a warning.',
+    'Damaged drafts, bad input and a lost connection are handled with a clear message.',
+    'The layout was redone for phones as well as laptops.',
+    'The review understands more everyday wording. Testing on 27 December showed that “customers should order cakes online and pay by card” was reported as having no features. That is fixed, and the sentence is now one of the tests.',
+])
+
+text('5. Complete feature list', h1)
+table([
+    ['Area', 'What it does'],
+    ['Review', 'Takes messages of 5 to 5,000 characters. Finds deliverables, pages, features, dates, budgets, exclusions and who supplies the content, each with its source quote.'],
+    ['Conflicts', 'Shows contradicting dates, budgets and features together, records the decision and lets it be reopened.'],
+    ['Questions', 'Ranks open questions, explains each one, records answers and learns from Useful and Less useful.'],
+    ['Editing', 'Findings, questions and documents can be edited. Missing points can be added and removals undone.'],
+    ['Documents', 'Project brief, deliverables checklist and client message. Copy each one, or download all three with the original request.'],
+    ['Sending', 'Opens the client message in email or WhatsApp. The user reads it and sends it.'],
+    ['Drafts', 'Save, reopen, update and delete, with an expiry date and optional automatic saving.'],
+    ['Readiness', 'Shows whether scope, date and budget are settled enough to quote.'],
+    ['AI option', 'Adds suggestions from Google Gemini. They are marked Unclear until the user checks them.'],
+    ['Fallback', 'Uses the standard review if Gemini fails, and runs in the browser if the server cannot be reached.'],
+], [76, WIDTH - 76])
+
+story.append(PageBreak())
+text('6. How it is built', h1)
+text('BriefReady is a Next.js 15 app written in React and TypeScript and hosted on Vercel. It has no database. A review goes through these steps:')
+table([
+    ['Step', 'What happens', 'Code'],
+    ['Check', 'The API validates the message with Zod.', 'app/api/review'],
+    ['Review', 'The rules split the message into statements and return findings and questions.', 'lib/review.ts'],
+    ['AI (optional)', 'The server asks Gemini for suggestions and drops any without an exact quote from the message.', 'lib/ai-review.ts'],
+    ['Decide', 'Contradicting findings are grouped and combined with the client’s answers.', 'lib/workflow.ts'],
+    ['Write', 'The documents are rebuilt from the current decisions, so any decision can be reversed.', 'lib/review.ts'],
+], [76, WIDTH - 76 - 92, 92])
+text('The standard review does not store the message. The AI option sends it to Google Gemini, and the page asks users to remove passwords and private details first. The Gemini key stays on the server. Drafts and question preferences are kept in the browser’s local storage.')
+
+text('7. Testing', h1)
+text('These checks were run from 26 to 28 December 2026.')
+table([
+    ['Check', 'Result'],
+    ['Unit tests', '34 of 34 passed. They cover the review rules, conflicts, answers, question order, readiness, saved drafts and Gemini replies.'],
+    ['Browser tests', '7 journeys at phone (375 px) and laptop (1366 px) width. All 14 runs passed on the live site and on a local production build.'],
+    ['Full bakery journey', 'Budget and approval appeared in the brief, the status reached Ready to quote, and the copied and downloaded text matched the screen.'],
+    ['Bad input', 'Empty, too short, too long and malformed requests were refused. Unknown pages returned a 404.'],
+    ['Drafts', 'Saving twice, refreshing, automatic saving, deleting, expiry and damaged data all behaved correctly.'],
+    ['AI review', 'Suggestions were marked Unclear and their quotes were found in the message. Checks on 28 December found that some Gemini replies were being rejected and the backup model had been withdrawn. Both were fixed and tested again.'],
+], [104, WIDTH - 104])
+text('A few page loads on the live site timed out during earlier testing and passed when repeated. The cause was not found. The browser tests use Chromium only: Safari, Firefox, real phones and heavy traffic have not been tested, and no freelancers outside the project have tried it yet.')
+text('To repeat the checks, run <b>npm ci</b>, <b>npm test</b> and <b>npm run build</b>. The browser tests are explained in docs/testing.md.')
+
+story.append(PageBreak())
+text('8. Known limits', h1)
+bullets([
+    'The rules expect ordinary English. Unusual wording, Hindi and Hinglish can be missed, so the brief should be checked against the message.',
+    'A project with several stages and dates has to be corrected by hand.',
+    'Drafts do not move between devices, and anyone using the same browser profile can open them.',
+    'Gemini is sometimes busy. The app tries again with a second model, then falls back to the standard review.',
+    'The limit on AI requests is counted by each server separately, so it is only a basic safeguard.',
+])
+
+text('9. Roadmap', h1)
+table([
+    ['Next step', 'Why'],
+    ['1. Sit with five freelancers', 'Watch them use it on real client messages and fix what it misses or what slows them down.'],
+    ['2. Hindi and Hinglish', 'Many clients in India write in a mix of languages.'],
+    ['3. Milestones', 'Larger jobs need separate deliverables, dates and approvals for each stage.'],
+    ['4. Client answer link', 'Clients could answer the open questions themselves through a private link.'],
+    ['5. Optional accounts', 'For people who want their drafts on more than one device. Using it without an account would stay possible.'],
+], [140, WIDTH - 140])
+
+text('10. Contribution and timing', h1)
+text('I am the only participant in this team, and I directed the project from start to finish. My part of the work was:')
+bullets([
+    '<b>Product direction.</b> I set the goals for each round of changes and decided what went into the final version.',
+    '<b>Design decisions.</b> I turned down an earlier design because it looked childish, and asked for the formal layout the app has now.',
+    '<b>Review and corrections.</b> When a redesign dropped parts I wanted, I had them put back, including the original request panel and the finding totals.',
+    '<b>Final checks.</b> I asked for the finished site to be tested again before submission and approved the wording fix described in section 4.',
+])
+text('I used AI coding assistants, including OpenAI Codex and Claude, as tools for a significant part of the code, tests and documentation. The product decisions were mine, and I am responsible for the work I am submitting.')
+text('The first prototype files were made before Round 2 opened. Work on Round 3 began on 26 December 2026, before the announced 11:59 PM IST opening, and continued after it. The commit history shows the times. Eligibility is for the organisers to decide.')
+
+
+def footer(canvas, doc):
+    canvas.setFont('Body', 9)
+    canvas.setFillColor(GREY)
+    canvas.drawString(62, 32, 'BriefReady, Round 3 report')
+    canvas.drawRightString(595.28 - 62, 32, f'Page {doc.page}')
+
+
+SimpleDocTemplate(
+    str(ROOT / 'BriefReady_Round3.pdf'), pagesize=(595.28, 841.89), leftMargin=56, rightMargin=56, topMargin=52, bottomMargin=54,
+    title='BriefReady: Round 3 report', author='Shivam Kumar, PowerRangersSPD',
+).build(story, onFirstPage=footer, onLaterPages=footer)

@@ -94,14 +94,16 @@ const outputs: Output[] = [
 const plainApp = /(?<!\b(?:web|mobile|android|ios|iphone|flutter|native)\s)\b(?:app|application)s?\b(?!\s+(?:form|fee|deadline))/i;
 
 const features: { name: string; pattern: RegExp }[] = [
-  { name: 'payments', pattern: /\b(?:online payments?|accept payments?|payment gateway|payments?|pay online|razorpay|stripe|upi)\b/i },
-  { name: 'online ordering', pattern: /\b(?:online (?:\w+ )?(?:pre-?orders?|orders?|ordering)|order online|pre-?orders?)\b/i },
+  { name: 'payments', pattern: /\b(?:online payments?|accept payments?|payment gateway|payments?|pay online|(?<!\b(?:we|i)(?:['’]ll| will| can)? )pay (?:by|with|via|using|through) (?:credit |debit )?(?:cards?|upi|paypal|wallet)|razorpay|stripe|upi)\b/i },
+  { name: 'online ordering', pattern: /\b(?:online (?:\w+ )?(?:pre-?orders?|orders?|ordering)|(?<!\b(?:we|i) )order (?:[a-z]+ ){0,3}online|pre-?orders?)\b/i },
   {
     name: 'booking',
     pattern: /\b(?:(?:online |appointment |table |class |room )?bookings?|book (?:an? |their |a table |the )?(?:appointments?|class(?:es)?|tables?|slots?|tickets?|rooms?|sessions?|visits?|online))\b(?! (?:system|software))/i,
   },
   { name: 'checkout', pattern: /\b(?:checkout|shopping cart|cart)\b/i },
-  { name: 'home delivery', pattern: /\b(?:home delivery|offer delivery|delivery options?|delivery tracking|order tracking)\b/i },
+  { name: 'home delivery', pattern: /\b(?:home delivery|offer delivery|delivery options?|delivery tracking)\b/i },
+  { name: 'order tracking', pattern: /\b(?:order tracking|track (?:their |an? |the |my )?orders?)\b/i },
+  { name: 'menu', pattern: /\b(?:(?:food|digital|online|drinks) )?menu\b(?! (?:cards?|pages?|bar))/i },
   { name: 'login', pattern: /\b(?:log ?in|sign[- ]?in|authentication|user accounts?|customer accounts?)\b/i },
   { name: 'search', pattern: /\bsearch(?: bar| filters?)?\b(?! engine)/i },
   { name: 'analytics', pattern: /\b(?:analytics|reports?)\b/i },
@@ -117,10 +119,32 @@ const features: { name: string; pattern: RegExp }[] = [
   { name: 'multiple languages', pattern: /\b(?:multi-?lingual|multiple languages|bilingual|(?:hindi|english) version)\b/i },
   { name: 'SEO', pattern: /\bseo\b/i },
 ];
+const pageNames =
+  'home|about(?: us)?|contact(?: us)?|services?|pricing|menu|products?|booking|faqs?|gallery|blog|team|portfolio|testimonials?|events?|careers?|order|shop|login|privacy(?: policy)?|admissions?|courses?|donations?|support|locations?|reviews?|offers?|news';
+const listGap = String.raw`(?:\s*,\s*(?:and\s+)?|\s+and\s+)`;
+// "Home" and "about" in "home, about and contact pages".
+const listedPage = new RegExp(String.raw`\b(?:${pageNames})(?=${listGap}(?:(?:${pageNames})${listGap})*(?:${pageNames})\s+pages\b)`, 'i');
+// The names after "5 pages: home, about, contact".
+const pageList = new RegExp(
+  String.raw`(?<=\bpages\s*(?::|\(|-|–|like|such as|including)\s*(?:(?:${pageNames})${listGap})*)(?:${pageNames})(?=\s*(?:,|\band\b|[.)!;]|$))`,
+  'i',
+);
 const pagePatterns = [
-  /\b(?:home|about(?: us)?|contact(?: us)?|services?|pricing|menu|products?|booking|faqs?|gallery|blog|team|portfolio|testimonials?|events?|careers?|order|shop|login|privacy(?: policy)?)\s+pages?\b/i,
+  new RegExp(String.raw`\b(?:${pageNames})\s+pages?\b`, 'i'),
   /\b(?:contact|booking|registration|sign[- ]?up|feedback|quote|enquiry|inquiry|order|appointment|application|lead)\s+form\b/i,
 ];
+
+// "Students can upload homework and view their marks": what people can do is a feature too,
+// even when it has no name in the list above.
+const actor =
+  '(?:users?|customers?|members?|people|admins?|visitors?|patients?|students?|parents?|guests?|staff|teachers?|doctors?|drivers?|buyers?|sellers?|employees?|shoppers?)';
+const actorActions = new RegExp(
+  String.raw`\b(?:${actor}\s+(?:can|should|must|will|(?:need|want)s? to)(?:\s+also)?(?:\s+be able to)?|(?:lets?|allows?)\s+(?:the\s+|our\s+)?${actor}(?:\s+to)?)\s+(?=([^.!?;\n]+))`,
+  'gi',
+);
+const action =
+  /^(?:order|buy|book|reserve|track|view|see|browse|upload|download|register|save|edit|manage|cancel|chat|message|apply|submit|compare|rate|donate|post|create|add|accept|choose|select|customi[sz]e|leave|schedule|renew|invite|share)\s+[^,]+/i;
+const actionEnd = /\s+(?:so|because|when|if|by|before|after|without|which|while|but|later)\b.*$/i;
 
 const vague = [
   {
@@ -191,7 +215,7 @@ const directRequest =
   /\b(?:build|create|design|develop|need|needs|want|wants|add|include|deliver|redesign|revamp|make|set up|launch|require|requires|looking for|would like|integrate|(?:do not|don['’]?t) forget|(?:we|i)['’]d like|(?:should|must) (?:have|include|be able|allow|support|show|let|answer|send|accept|also)|(?:users?|customers?|members?|clients?|people|admins?|visitors?|patients?|students?|parents?|guests?|staff) (?:can|should|must|will))\b/i;
 const politeRequest =
   /\b(?:can|could|would|will) you\s+(?:(?:please|also|kindly|help(?: us| me)?(?: to)?)\s+)*(?:make|build|create|design|develop|add|include|redesign|revamp|set up|deliver|write|update|fix|integrate)\b|\bhow (?:much|long)\b.*\b(?:make|build|create|design|develop|redesign)\b/i;
-const existing = /\b(?:existing|current|already have|(?:we|i) have|have (?:our|my) own|for example|reference)\b/i;
+const existing = /\b(?:existing|current|already have|(?:can|could) already|already (?:can|use|order|book|pay)|(?:we|i) have|have (?:our|my) own|for example|reference)\b/i;
 const changesExisting = /\b(?:redesign|revamp|update|upgrade|rebuild|improve|migrate|refresh|fix)\b/i;
 const explicitExclusion =
   /^(?:(?:we|i)\s+)?(?:(?:please\s+)?(?:do not|don['’]?t)\s+(?:add|include|build|implement|enable|use|want|need)\s+|(?:please\s+)?(?:skip|exclude|avoid)\s+|no\s+(?!later|more|less|rush|problem)|without\s+)/i;
@@ -215,13 +239,30 @@ export function featureName(text: string) {
   return features.find((f) => f.pattern.test(text))?.name ?? text.toLowerCase().trim();
 }
 
+function findActions(clause: string) {
+  return Array.from(clause.matchAll(actorActions)).flatMap((m) => {
+    let at = m.index + m[0].length;
+    return m[1].split(/(\s*,\s*(?:and\s+)?|\s+and\s+)/i).flatMap((part) => {
+      const start = at;
+      at += part.length;
+      const text = part.match(action)?.[0].replace(actionEnd, '').trim();
+      return text && /\s/.test(text) && text.split(/\s+/).length <= 8 ? [{ text, start, end: start + text.length }] : [];
+    });
+  });
+}
+
 // Pages, forms and features named in a clause. Longer matches win: "booking form" is not also "booking".
 function findFeatures(clause: string) {
-  const found = [...pagePatterns, ...features.map((f) => f.pattern)]
-    .flatMap((p) => Array.from(clause.matchAll(new RegExp(p.source, 'gi')), (m) => ({ text: m[0], start: m.index, end: m.index + m[0].length })))
+  const matches = (p: RegExp) =>
+    Array.from(clause.matchAll(new RegExp(p.source, 'gi')), (m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
+  const found = [
+    ...[...pagePatterns, ...features.map((f) => f.pattern)].flatMap(matches),
+    ...[listedPage, pageList].flatMap(matches).map((m) => ({ ...m, text: m.text + ' page' })),
+  ]
     .sort((a, b) => b.text.length - a.text.length);
   const kept: typeof found = [];
   for (const f of found) if (!kept.some((k) => f.start < k.end && k.start < f.end)) kept.push(f);
+  for (const a of findActions(clause)) if (!kept.some((k) => a.start < k.end && k.start < a.end)) kept.push(a);
   kept.sort((a, b) => a.start - b.start);
   const seen = new Set<string>();
   return kept.filter((f) => {

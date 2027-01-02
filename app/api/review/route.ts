@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requestSchema, reviewRequest } from '../../../lib/review';
 import { reviewWithAi } from '../../../lib/ai-review';
 
-// Two Gemini attempts of up to 15 seconds each, plus a little room.
+// Three Gemini attempts of up to 11 seconds each, plus a little room.
 export const maxDuration = 40;
 
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
