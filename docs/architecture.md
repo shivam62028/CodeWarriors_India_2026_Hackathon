@@ -1,6 +1,6 @@
 # Architecture
 
-BriefReady is one Next.js 15 application written in TypeScript. There is no database.
+BriefReady is one Next.js 15 application written in TypeScript. Review data is not stored in a database. Supabase Auth manages user accounts.
 
 ```
 Browser                                    Server (Vercel)
@@ -50,3 +50,11 @@ Each draft is one `localStorage` record under `briefready:v1:`. Zod checks it wh
 | AI returns a quote that is not in the message | The suggestion is dropped |
 | Storage blocked or full | A message suggests downloading instead |
 | Closing the page with unsaved work | The browser asks first |
+
+## Access and appearance
+
+Next.js middleware validates a Supabase cookie session before serving the workspace or review API. The browser and middleware use @supabase/ssr for cookie handling and token refresh. Authenticated responses are private and not cached.
+
+The public /judge entry issues a signed, HttpOnly evaluation cookie lasting four hours. The middleware verifies its signature, issuer, audience and expiry. This is self-selected evaluation access, not proof of a judge identity or an administrative role. Exit judge mode removes the cookie. The old ?mode=judge link redirects to the same entry.
+
+A global theme control applies light or dark CSS variables on login and workspace pages. It uses the system setting initially and stores a manual choice in local storage. A small initial script applies the saved theme before the first paint.

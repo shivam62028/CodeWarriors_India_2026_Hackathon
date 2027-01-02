@@ -43,6 +43,8 @@ npm ci
 npm run dev
 ```
 
+Before starting the app, create `.env.local` with a private `JUDGE_SESSION_SECRET` of at least 32 random characters, as described under Accounts and judge access. This enables the local judge workflow. Add the two public Supabase connection settings to enable regular user accounts too.
+
 Open http://localhost:3000. For a production build, run `npm run build` and then `npm start`.
 
 **Optional AI.** Create `.env.local` with `GEMINI_API_KEY=your-key` and restart. Without a key the AI button is hidden and everything else works.
