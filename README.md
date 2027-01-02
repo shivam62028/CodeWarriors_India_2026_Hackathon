@@ -58,6 +58,16 @@ npm run typecheck
 
 Browser tests need Python. See [docs/testing.md](docs/testing.md). The design is explained in [docs/architecture.md](docs/architecture.md), and the full product summary is in [docs/BriefReady_Round3.pdf](docs/BriefReady_Round3.pdf).
 
+## Accounts and judge access
+
+Choose **Continue as judge** or open `/?mode=judge` to enter the review workspace immediately. This is guest evaluation access, with no administrative permissions. Reviews remain available without signing in.
+
+The `/login` page supports email/password sign-in, registration, email confirmation and password reset using Supabase Auth. It is active only when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are configured. Never use a service-role or secret key in a public variable. Set the Supabase Site URL to the deployed app URL and allow `/login` as a redirect destination. Configure confirmation and password-recovery email delivery in Supabase before claiming these flows are ready for public use.
+
+Without that service connection, the page explains that accounts are unavailable and offers working judge access. Drafts remain browser-local even after sign-in. There is no account-based draft sync.
+
+Run `python -X utf8 tests/access.py http://localhost:3000` to check judge access and the unconfigured-account state at mobile and desktop widths. This does not verify live account creation or email delivery.
+
 ## Privacy
 
 - The standard review sends the message to the app's server, which does not store it.

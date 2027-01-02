@@ -27,6 +27,7 @@ import { useDialog } from './dialog';
 import Library, { type Snapshot } from './drafts';
 import Findings, { hints, labels, order } from './findings';
 import Questions from './questions';
+import Access from './access';
 
 const examples = [
   {
@@ -419,6 +420,7 @@ export default function Home() {
       </header>
 
       <main className="shell" id="main">
+        <Access />
         <section className="intro">
           <div>
             <h1>Know what to ask before you quote</h1>
