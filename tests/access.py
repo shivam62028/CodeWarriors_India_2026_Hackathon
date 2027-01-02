@@ -23,13 +23,26 @@ with sync_playwright() as pw:
         expect(page.get_by_text('Judge workspace', exact=True)).to_have_count(0)
         page.get_by_role('link', name='Sign in', exact=True).click()
         expect(page.get_by_role('heading', name='Welcome back')).to_be_visible()
-        # No account provider is configured in the initial deployment.
-        expect(page.get_by_text('Account sign-in is not available yet.', exact=False)).to_be_visible()
-        expect(page.locator('input[type=password]')).to_have_count(0)
+        if '--configured' in sys.argv:
+            expect(page.get_by_label('Email address')).to_be_visible()
+            page.get_by_role('button', name='Create an account', exact=True).click()
+            expect(page.get_by_role('heading', name='Create your account')).to_be_visible()
+            assert page.get_by_label('Password', exact=True).get_attribute('minlength') == '12'
+            page.get_by_role('button', name='Back to sign in', exact=True).click()
+            page.get_by_role('button', name='Forgot password?', exact=True).click()
+            expect(page.get_by_role('heading', name='Reset your password')).to_be_visible()
+            page.get_by_role('button', name='Back to sign in', exact=True).click()
+            page.get_by_label('Email address').fill('briefready-nonexistent@example.com')
+            page.get_by_label('Password', exact=True).fill('not-a-real-test-password')
+            page.get_by_role('button', name='Sign in', exact=True).click()
+            expect(page.get_by_text('Could not sign in.', exact=False)).to_be_visible(timeout=25000)
+        else:
+            expect(page.get_by_text('Account sign-in is not available yet.', exact=False)).to_be_visible()
+            expect(page.locator('input[type=password]')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.get_by_role('link', name='Continue as judge', exact=True).click()
         expect(page.get_by_text('Judge workspace', exact=True)).to_be_visible()
         assert not errors, errors
         page.close()
-        print('PASS judge access and unconfigured sign-in', width, flush=True)
+        print('PASS judge access and account form checks', width, flush=True)
     browser.close()

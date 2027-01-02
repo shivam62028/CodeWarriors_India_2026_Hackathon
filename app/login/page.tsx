@@ -30,7 +30,14 @@ export default function Login() {
         window.location.assign('/');
       } else if (mode === 'signup') {
         const { data, error } = await auth.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: location.origin + '/login' } });
-        if (error) { setMessage('Could not create the account. Please try again later or sign in if you already registered.'); return; }
+        if (error) {
+          setMessage(error.status === 429
+            ? 'Too many requests. Please wait before trying again.'
+            : error.code === 'email_address_not_authorized' || error.code === 'unexpected_failure'
+              ? 'Confirmation email could not be sent. Please try again later. Judge access remains available.'
+              : 'Could not create the account. Please try again later or sign in if you already registered.');
+          return;
+        }
         if (data.session) window.location.assign('/');
         else { setPassword(''); setMessage('Check your inbox for a confirmation link, then return here to sign in.'); }
       } else if (mode === 'reset') {
