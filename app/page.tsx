@@ -247,6 +247,7 @@ export default function Home() {
         body: JSON.stringify({ text: submitted, mode }),
       });
       const body = await response.json();
+      if (response.status === 401) { window.location.assign('/login'); return; }
       if (response.status === 400) {
         setError(body.error || 'Check the request and try again.');
         setBusy('');

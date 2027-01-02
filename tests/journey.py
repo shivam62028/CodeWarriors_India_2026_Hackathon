@@ -22,7 +22,7 @@ class Page:
         self.t.set_default_navigation_timeout(30000)
         self.errors = []
         self.t.on("pageerror", lambda e: self.errors.append(str(e)))
-        self.t.goto(URL, wait_until="networkidle")
+        self.t.goto(URL + '/judge', wait_until="networkidle")
 
     def click(self, name, n=0):
         self.t.get_by_role("button", name=name, exact=True).nth(n).click()

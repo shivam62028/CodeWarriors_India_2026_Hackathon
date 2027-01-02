@@ -1,48 +1,80 @@
-'use client';
-
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { authClient } from '../lib/auth-client';
-
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { authClient } from "../lib/auth-client";
 export default function Access() {
   const [judge, setJudge] = useState(false);
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
   useEffect(() => {
-    try {
-      if (new URLSearchParams(location.search).get('mode') === 'judge') sessionStorage.setItem('briefready:judge', 'yes');
-      setJudge(sessionStorage.getItem('briefready:judge') === 'yes');
-    } catch { setJudge(new URLSearchParams(location.search).get('mode') === 'judge'); }
+    void fetch("/api/access", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setJudge(Boolean(d.judge)))
+      .catch(() => {});
     const auth = authClient();
     if (!auth) return;
-    void auth.auth.getSession().then(({ data }) => setEmail(data.session?.user.email || ''));
-    const { data } = auth.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email || ''));
+    void auth.auth
+      .getSession()
+      .then(({ data }) => setEmail(data.session?.user.email || ""));
+    const { data } = auth.auth.onAuthStateChange((_event, session) => {
+      setEmail(session?.user.email || "");
+      if (!session)
+        void fetch("/api/access", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => {
+            if (!d.judge) window.location.assign("/login");
+          })
+          .catch(() => window.location.assign("/login"));
+    });
     return () => data.subscription.unsubscribe();
   }, []);
-
-  function toggleJudge() {
-    const next = !judge;
-    try { next ? sessionStorage.setItem('briefready:judge', 'yes') : sessionStorage.removeItem('briefready:judge'); } catch { /* Available for this page even if storage is blocked. */ }
-    const url = new URL(location.href);
-    if (next) url.searchParams.set('mode', 'judge'); else url.searchParams.delete('mode');
-    history.replaceState(null, '', url);
-    setJudge(next);
+  async function leave(signOut: boolean) {
+    setError("");
+    try {
+      const response = await fetch("/api/access", { method: "POST" });
+      if (!response.ok) throw new Error("Could not end judge access.");
+      if (signOut) {
+        const result = await authClient()?.auth.signOut();
+        if (result?.error) throw result.error;
+      }
+      window.location.assign(signOut || !email ? "/login" : "/");
+    } catch {
+      setError("Could not end this session. Please try again.");
+    }
   }
-  async function signOut() {
-    setError('');
-    const result = await authClient()?.auth.signOut();
-    if (result?.error) setError('Could not sign out. Please try again.');
-    else setEmail('');
-  }
-  return <section className="accessBar" aria-label="Workspace access">
-    <div>
-      <strong>{judge ? 'Judge workspace' : email ? 'Signed in' : 'Your review workspace'}</strong>
-      <p>{judge ? 'Full review tools, no account needed. Drafts stay in this browser.' : email ? `${email} · Drafts stay in this browser.` : 'Start reviewing immediately, or sign in to your account.'}</p>
-      {error && <p role="alert">{error}</p>}
-    </div>
-    <div className="accessActions">
-      {email ? <button className="link" onClick={signOut}>Sign out</button> : <Link href="/login">Sign in</Link>}
-      <button className="primary" onClick={toggleJudge}>{judge ? 'Exit judge mode' : 'Continue as judge'}</button>
-    </div>
-  </section>;
+  return (
+    <section className="accessBar" aria-label="Workspace access">
+      <div>
+        <strong>
+          {judge
+            ? "Judge workspace"
+            : email
+              ? "Signed in"
+              : "Checking your session…"}
+        </strong>
+        <p>
+          {judge
+            ? "Full review tools, no account needed. Drafts stay in this browser."
+            : email
+              ? email + " · Drafts stay in this browser."
+              : "Validating workspace access."}
+        </p>
+        {error && <p role="alert">{error}</p>}
+      </div>
+      <div className="accessActions">
+        {email ? (
+          <button className="link" onClick={() => leave(true)}>
+            Sign out
+          </button>
+        ) : (
+          <Link href="/login">Sign in</Link>
+        )}
+        {judge && (
+          <button className="secondary" onClick={() => leave(false)}>
+            Exit judge mode
+          </button>
+        )}
+      </div>
+    </section>
+  );
 }

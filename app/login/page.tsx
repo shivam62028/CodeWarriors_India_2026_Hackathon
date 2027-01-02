@@ -98,7 +98,7 @@ export default function Login() {
     <Link className="brand" href="/">BriefReady</Link>
     <section className="panel loginCard">
       <h1>{title}</h1>
-      <p>Review client requests with clearer scope and fewer open questions.</p>
+      <p>Sign in to review client requests. Judges can enter directly below.</p>
       {!auth ? <p className="notice" role="status">Account sign-in is not available yet. You can use all review tools immediately through judge access or return to the workspace.</p> : <>
         <form onSubmit={submit} className="loginForm">
           {mode !== 'password' && <label>Email address<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} disabled={busy || mode === 'verify'} /></label>}
@@ -121,7 +121,7 @@ export default function Login() {
         </div>
       </>}
       <hr />
-      <Link className="judgeEntry" href="/?mode=judge">Continue as judge</Link>
+      <a className="judgeEntry" href="/judge">Continue as judge</a>
       <p className="loginNote">Judge access opens the complete review workspace without an account. It does not grant administrative access. Drafts stay in this browser, including when signed in.</p>
       <Link href="/">Back to workspace</Link>
     </section>

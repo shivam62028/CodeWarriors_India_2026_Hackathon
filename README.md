@@ -2,7 +2,7 @@
 
 **[Open the app](https://briefready-codewarriors.vercel.app/)** | CodeWarriors India 2026 | Team PowerRangersSPD (Shivam Kumar)
 
-Freelancers often quote from a chat message that is vague, incomplete or contradicts itself. BriefReady reads that message, shows what the client confirmed and what is still open, and helps you settle the open points before you quote. No account is needed.
+Freelancers often quote from a chat message that is vague, incomplete or contradicts itself. BriefReady reads that message, shows what the client confirmed and what is still open, and helps you settle the open points before you quote. Users sign in before reviewing. Judges can enter through the public evaluation option without an account.
 
 ## Try it in two minutes
 
@@ -60,7 +60,9 @@ Browser tests need Python. See [docs/testing.md](docs/testing.md). The design is
 
 ## Accounts and judge access
 
-Choose **Continue as judge** or open `/?mode=judge` to enter the review workspace immediately. This is guest evaluation access, with no administrative permissions. Reviews remain available without signing in.
+Regular users must sign in before opening the workspace. The server also validates access to the review API. Choose **Continue as judge** or open `/judge` (the existing `/?mode=judge` link also works) for public evaluation access. This is a self-selected guest mode, with no administrative permissions. It does not verify a visitor’s identity as a judge. Judge sessions last four hours and can be ended explicitly.
+
+Configure `JUDGE_SESSION_SECRET` as a private server environment variable containing at least 32 random characters. Generate one with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`. Store it only in `.env.local` or Vercel, never in Git. Supabase uses browser cookies through `@supabase/ssr`; middleware refreshes and validates user sessions, and signed, HttpOnly cookies authorize judge sessions.
 
 The `/login` page supports email/password sign-in, registration, email confirmation and password reset using Supabase Auth. It is active only when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are configured. Never use a service-role or secret key in a public variable. Set the Supabase Site URL to the deployed app URL and allow `/login` as a redirect destination. Configure confirmation and password-recovery email delivery in Supabase before claiming these flows are ready for public use.
 
@@ -70,7 +72,9 @@ Live verification on 3 January 2027 covered a delivered eight-digit OTP, success
 
 Without that service connection, the page explains that accounts are unavailable and offers working judge access. Drafts remain browser-local even after sign-in. There is no account-based draft sync.
 
-Run `python -X utf8 tests/access.py http://localhost:3000` to check judge access and the unconfigured-account state at mobile and desktop widths. This does not verify live account creation or email delivery.
+Run `python -X utf8 tests/access.py http://localhost:3000` to check server redirects, unauthenticated and forged-cookie API access, judge entry/exit and light/dark mode at mobile and desktop widths. Browser journeys enter through `/judge`.
+
+The theme switch is available on login and workspace pages. It follows the system preference initially and saves a manual light/dark selection in this browser. This preference is independent of account state.
 
 ## Privacy
 

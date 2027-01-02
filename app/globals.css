@@ -331,3 +331,25 @@ a.primary, a.secondary { display: inline-flex; align-items: center; text-decorat
 .judgeEntry { display:block; text-align:center; padding:11px 16px; border:1px solid var(--navy); border-radius:5px; color:var(--navy); text-decoration:none; font-weight:600; }
 .loginNote { font-size:13px; color:var(--muted); }
 @media(max-width:600px) { .accessBar { flex-direction:column; align-items:stretch; padding:16px; } .accessBar .accessActions { justify-content:space-between; } }
+
+:root { --on-primary: #ffffff; }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #10151e; --surface: #19212e; --subtle: #202b3b;
+  --ink: #edf2fa; --ink-2: #c7d1e2; --muted: #a7b4c9;
+  --rule: #344155; --rule-strong: #52627c;
+  --navy: #aacaff; --navy-dark: #c8dcff; --navy-tint: #253b59; --on-primary: #10203b;
+  --ok: #91dcaf; --ok-bg: #15392b;
+  --amber: #f4ce80; --amber-line: #b99953; --amber-bg: #3b301e;
+  --red: #ffb5b5; --red-bg: #45252d;
+}
+.themeBar { display:flex; justify-content:flex-end; padding:8px 24px; background:var(--surface); border-bottom:1px solid var(--rule); }
+.themeToggle { display:inline-flex; align-items:center; gap:8px; min-height:34px; }
+input, textarea, select { background-color:var(--surface); }
+a { color:var(--navy); }
+.primary, .brandMark, .steps .current span, .votes [aria-pressed=true] { color:var(--on-primary); }
+.toast { background:var(--navy); color:var(--on-primary); }
+.toast button { color:inherit; }
+:root[data-theme=dark] .alert { color:var(--amber); border-color:var(--amber-line); }
+:root[data-theme=dark] .alert.error { color:var(--red); border-color:var(--red); }
+@media(max-width:600px) { .themeBar { padding:8px 16px; } }
